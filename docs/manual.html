@@ -1,788 +1,543 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KOL Finder Pro 用户操作手册</title>
-    <style>
-        /* ========== 全局重置与基础 ========== */
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            background-color: #f6f8fa;
-            color: #24292e;
-            display: flex;
-            height: 100vh;
-            overflow: hidden;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KolFinder 红人挖掘助手 · 操作手册 · v2.2.2</title>
+<meta name="description" content="KolFinder 红人挖掘助手官方操作手册：Instagram / YouTube / TikTok 红人挖掘、相似推荐、条件筛选与 KOL 建联邮件群发的完整使用说明。">
+ <link rel="icon" type="image/png" href="assets/images/logo.png">
+<style>
+:root{
+  --brand:#ff4d8d; --brand-deep:#e01f6b; --brand-end:#ff85ab;
+  --ink:#0f172a; --ink-2:#475569; --ink-3:#94a3b8;
+  --bg:#f5f7fb; --card:#fff; --line:#e6eaf1;
+  --ok:#0f9d58; --warn:#b45309; --danger:#dc2626; --info:#4f46e5;
+  --radius:14px; --shadow:0 2px 10px rgba(15,23,42,.05); --shadow-lg:0 18px 48px rgba(15,23,42,.12);
+  --sidebar:308px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg); color:var(--ink); font-size:15.5px; line-height:1.75; -webkit-font-smoothing:antialiased;
+}
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:99;
+  background:linear-gradient(90deg,var(--brand),var(--brand-end));transition:width .1s linear}
 
-        /* ========== 左侧导航栏 ========== */
-        .sidebar {
-            width: 320px;
-            background-color: #ffffff;
-            border-right: 1px solid #e1e4e8;
-            overflow-y: auto;
-            padding: 20px 0;
-            flex-shrink: 0;
-            display: flex;
-            flex-direction: column;
-        }
-        .sidebar-header {
-            padding: 0 20px 20px 20px;
-            border-bottom: 1px solid #e1e4e8;
-            margin-bottom: 15px;
-        }
-        .sidebar-header h2 { font-size: 18px; color: #24292e; font-weight: 600; }
-        .sidebar-nav { flex: 1; overflow-y: auto; padding: 0 10px; }
-        .sidebar-nav ul { list-style: none; padding-left: 0; }
-        .sidebar-nav li { margin-bottom: 2px; }
-        .sidebar-nav a {
-            display: block;
-            padding: 6px 12px;
-            border-radius: 6px;
-            color: #57606a;
-            text-decoration: none;
-            font-size: 14px;
-            transition: all 0.2s;
-            line-height: 1.5;
-        }
-        .sidebar-nav a:hover { background-color: #f3f4f6; color: #24292e; }
+/* ---------- 布局 ---------- */
+.layout{display:flex;align-items:flex-start;gap:28px;max-width:1440px;margin:0 auto;padding:0 24px}
 
-        /* 层级样式 */
-        .sidebar-nav .level-1 { padding-left: 12px; font-weight: 600; color: #24292e; }
-        .sidebar-nav .level-2 { padding-left: 28px; font-weight: 400; font-size: 13px; }
-        .sidebar-nav .submenu { padding-left: 0; margin-top: 2px; margin-bottom: 4px; }
+/* ---------- 侧边导航 ---------- */
+.sidebar{position:sticky;top:0;width:var(--sidebar);height:100vh;flex-shrink:0;display:flex;flex-direction:column;
+  background:var(--card);border-right:1px solid var(--line);padding:22px 0 0;margin:0 -24px 0 -24px}
+.brand{padding:0 22px 16px;border-bottom:1px solid var(--line)}
+.brand-title{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:800;letter-spacing:-.2px}
+.brand-mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--brand),var(--brand-end));
+  color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 6px 16px rgba(255,77,141,.35)}
+.brand-sub{margin-top:6px;font-size:12px;color:var(--ink-3)}
+.filter{margin:14px 18px 8px;position:relative}
+.filter input{width:100%;padding:8px 10px 8px 30px;font-size:13px;font-family:inherit;color:var(--ink);
+  background:#f8fafc;border:1px solid var(--line);border-radius:9px;outline:none;transition:.15s}
+.filter input:focus{background:#fff;border-color:var(--brand);box-shadow:0 0 0 3px rgba(255,77,141,.12)}
+.filter::before{content:"🔎";position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:12px;opacity:.6}
+.toc{flex:1;overflow-y:auto;padding:6px 12px 28px;scrollbar-width:thin}
+.toc-empty{padding:14px 10px;font-size:12.5px;color:var(--ink-3,#94a3b8);text-align:center}
+.toc::-webkit-scrollbar{width:6px}
+.toc::-webkit-scrollbar-thumb{background:#dfe5ee;border-radius:3px}
+.toc a{display:block;position:relative;padding:6px 12px;border-radius:8px;text-decoration:none;color:var(--ink-2);
+  font-size:13.5px;line-height:1.5;transition:.15s}
+.toc a:hover{background:#f5f7fb;color:var(--ink)}
+.toc .toc-l1{font-weight:700;color:var(--ink);margin-top:8px}
+.toc .toc-l2{padding-left:24px;font-size:12.8px;color:var(--ink-2)}
+.toc .toc-l2::before{content:"";position:absolute;left:13px;top:50%;width:4px;height:4px;border-radius:50%;
+  background:var(--ink-3);transform:translateY(-50%)}
+.toc a.active{background:linear-gradient(90deg,rgba(255,77,141,.12),rgba(255,77,141,.02));color:var(--brand-deep)}
+.toc a.active::after{content:"";position:absolute;left:0;top:6px;bottom:6px;width:3px;border-radius:2px;background:var(--brand)}
+.toc a.toc-l2.active::before{background:var(--brand)}
+.toc a.hidden{display:none}
+.sidebar-foot{padding:12px 22px;border-top:1px solid var(--line);font-size:11.5px;color:var(--ink-3);background:#fbfcfe}
+.sidebar-foot a{color:var(--brand-deep);text-decoration:none;font-weight:600}
 
-        /* ========== 右侧正文区 ========== */
-        .content {
-            flex: 1;
-            overflow-y: auto;
-            padding: 40px 60px;
-            background-color: #ffffff;
-            max-width: 1000px;
-            margin: 20px auto;
-            border-radius: 10px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-            height: calc(100vh - 40px);
-        }
+/* ---------- 正文 ---------- */
+.main{flex:1;min-width:0;padding:28px 0 80px}
+.hero{position:relative;overflow:hidden;border-radius:20px;color:#fff;padding:38px 40px;margin-bottom:26px;
+  background:linear-gradient(125deg,#2a1020 0%,#5b1735 45%,var(--brand-deep) 100%);box-shadow:var(--shadow-lg)}
+.hero::after{content:"";position:absolute;right:-90px;top:-110px;width:340px;height:340px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.22),transparent 65%)}
+.hero h1{position:relative;font-size:31px;font-weight:800;letter-spacing:-.6px}
+.hero p{position:relative;margin-top:10px;font-size:14px;color:rgba(255,255,255,.86);max-width:760px}
+.hero-badges{position:relative;display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.badge{padding:5px 12px;border-radius:999px;font-size:12px;font-weight:600;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(4px)}
+.badge.hot{background:#fff;color:var(--brand-deep);border-color:#fff}
 
-        /* ========== 正文排版 ========== */
-        .content h1 { font-size: 32px; border-bottom: 1px solid #eaecef; padding-bottom: 0.3em; margin-bottom: 16px; margin-top: 0; font-weight: 600; }
-        .content h2 { font-size: 24px; border-bottom: 1px solid #eaecef; padding-bottom: 0.3em; margin-top: 28px; margin-bottom: 16px; font-weight: 600; }
-        .content h3 { font-size: 18px; margin-top: 24px; margin-bottom: 12px; font-weight: 600; }
-        .content h4 { font-size: 16px; margin-top: 16px; margin-bottom: 8px; font-weight: 600; color: #333; }
-        .content p { margin-bottom: 16px; line-height: 1.7; font-size: 15px; }
-        .content blockquote {
-            padding: 0 16px; margin: 0 0 16px 0; border-left: 4px solid #d0d7de;
-            color: #57606a; background-color: #f6f8fa; padding: 12px 16px; border-radius: 4px;
-        }
-        .content ul, .content ol { padding-left: 24px; margin-bottom: 16px; line-height: 1.7; }
-        .content table {
-            border-collapse: collapse; width: 100%; margin-bottom: 16px; border: 1px solid #d0d7de;
-            font-size: 14px;
-        }
-        .content th, .content td { border: 1px solid #d0d7de; padding: 8px 12px; text-align: left; }
-        .content th { background-color: #f6f8fa; font-weight: 600; }
-        .content code {
-            padding: 0.2em 0.4em; margin: 0; font-family: ui-monospace,SFMono-Regular,SF Mono,Menlo,Consolas,Liberation Mono,monospace;
-            font-size: 85%; background-color: #f6f8fa; border-radius: 6px; color: #24292e;
-        }
-        .content pre {
-            background-color: #f6f8fa; padding: 16px; border-radius: 6px; overflow: auto; margin-bottom: 16px;
-            font-family: ui-monospace,SFMono-Regular,SF Mono,Menlo,Consolas,Liberation Mono,monospace;
-            font-size: 14px; line-height: 1.5;
-        }
-        .content img {
-            max-width: 100%; height: auto; display: block; margin: 16px 0; border: 1px solid #e1e4e8; border-radius: 6px;
-        }
-        hr { border: 0; border-top: 1px solid #eaecef; margin: 24px 0; }
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:12px 44px 44px}
+.sheet>p:first-of-type{margin-top:24px}
 
-        /* ========== 模拟 UI 元素 ========== */
-        /* 公告栏 */
-        .ui-banner {
-            background-color: #fff3cd; color: #856404; padding: 10px 16px; border-radius: 6px;
-            border: 1px solid #ffeeba; display: flex; justify-content: space-between; align-items: center;
-            margin-bottom: 16px; font-size: 14px;
-        }
-        .ui-banner .close { cursor: pointer; font-weight: bold; }
+h2{font-size:23px;font-weight:800;letter-spacing:-.4px;margin:46px 0 14px;padding-bottom:12px;
+  border-bottom:2px solid var(--line);position:relative;scroll-margin-top:20px}
+h2::after{content:"";position:absolute;left:0;bottom:-2px;width:64px;height:2px;background:linear-gradient(90deg,var(--brand),var(--brand-end))}
+h3{font-size:18px;font-weight:750;margin:32px 0 12px;scroll-margin-top:20px}
+h3::before{content:"▍";color:var(--brand);margin-right:2px}
+h4{font-size:15.5px;font-weight:700;margin:22px 0 8px;color:var(--ink-2)}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 16px;padding-left:24px}
+li{margin:5px 0}
+li>ul,li>ol{margin:6px 0 2px;padding-left:22px}
+li::marker{color:var(--brand)}
+strong{font-weight:700;color:#1e293b}
+a{color:var(--brand-deep);text-decoration:none;border-bottom:1px solid rgba(255,77,141,.3);transition:.15s}
+a:hover{border-bottom-color:var(--brand-deep)}
+hr{border:0;border-top:1px dashed var(--line);margin:34px 0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.87em;padding:2px 7px;margin:0 1px;
+  background:#f4f6fa;color:#c2185b;border:1px solid #e8ecf3;border-radius:6px;overflow-wrap:anywhere}
 
-        /* 平台切换按钮 */
-        .ui-platform-switch {
-            display: flex; gap: 12px; margin-bottom: 16px; border-bottom: 1px solid #eaecef; padding-bottom: 12px;
-        }
-        .ui-btn-platform {
-            padding: 8px 20px; border-radius: 20px; border: 1px solid #d0d7de; background: #f6f8fa;
-            color: #57606a; font-weight: 500; cursor: default; font-size: 14px;
-        }
-        .ui-btn-platform.active {
-            background: #24292e; color: #fff; border-color: #24292e;
-        }
+/* ---------- 表格 ---------- */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:0 0 20px;box-shadow:var(--shadow)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13.8px}
+th{background:linear-gradient(180deg,#f8fafc,#f1f5f9);color:var(--ink);font-weight:700;text-align:left;
+  padding:11px 14px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0}
+td{padding:10px 14px;border-bottom:1px solid #eef2f7;vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#fdf7fa}
+td code{white-space:nowrap}
 
-        /* 用户菜单模拟 */
-        .ui-user-menu {
-            display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding: 12px 16px;
-            background: #f6f8fa; border-radius: 8px; border: 1px solid #e1e4e8;
-        }
-        .ui-avatar {
-            width: 36px; height: 36px; border-radius: 50%; background: #24292e; color: #fff;
-            display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 16px;
-        }
-        .ui-menu-list { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 13px; color: #57606a; }
-        .ui-menu-list span { background: #fff; padding: 2px 8px; border-radius: 4px; border: 1px solid #e1e4e8; cursor: default; }
-        .ui-badge {
-            font-size: 11px; padding: 2px 8px; border-radius: 12px; font-weight: 500;
-        }
-        .ui-badge.green { background: #d4edda; color: #155724; }
-        .ui-badge.gray { background: #e2e3e5; color: #383d41; }
+/* ---------- 提示块 ---------- */
+.callout{border-radius:12px;padding:14px 18px;margin:0 0 20px;border-left:4px solid var(--brand);background:#fdf2f7}
+.callout p{margin:0;font-size:14.5px}
+.callout p+p{margin-top:6px}
+.callout.tip{border-color:#2563eb;background:#eff6ff}
+.callout.warn{border-color:#d97706;background:#fffbeb}
+.callout.danger{border-color:var(--danger);background:#fef2f2}
+.callout.ok{border-color:var(--ok);background:#f0fdf4}
+.callout.info{border-color:var(--info);background:#eef2ff}
+.callout.link{border-color:var(--brand);background:linear-gradient(90deg,#fff1f6,#fdf6fa)}
 
-        /* 功能 Tab 模拟 */
-        .ui-tabs {
-            display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 1px solid #e1e4e8; padding-bottom: 0;
-        }
-        .ui-tab {
-            padding: 8px 16px; border-radius: 6px 6px 0 0; background: #f6f8fa; color: #57606a;
-            font-size: 14px; font-weight: 500; cursor: default; border: 1px solid transparent;
-            border-bottom: none;
-        }
-        .ui-tab.active { background: #fff; color: #24292e; border-color: #e1e4e8; position: relative; top: 1px; }
+/* ---------- 回到顶部 ---------- */
+.top-btn{position:fixed;right:26px;bottom:26px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);
+  background:#fff;color:var(--brand-deep);font-size:16px;cursor:pointer;box-shadow:var(--shadow-lg);opacity:0;
+  transform:translateY(12px);transition:.2s;pointer-events:none}
+.top-btn.show{opacity:1;transform:none;pointer-events:auto}
+.top-btn:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
 
-        /* 操作按钮模拟 */
-        .ui-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0; }
-        .ui-btn {
-            padding: 8px 20px; border-radius: 6px; border: 1px solid transparent; font-size: 14px;
-            font-weight: 500; cursor: default; display: inline-flex; align-items: center; gap: 6px;
-        }
-        .ui-btn.primary { background: #0366d6; color: #fff; }
-        .ui-btn.danger { background: #d73a49; color: #fff; }
-        .ui-btn.secondary { background: #f6f8fa; color: #24292e; border-color: #d0d7de; }
-        .ui-btn.disabled { opacity: 0.6; cursor: not-allowed; }
-
-        /* 日志控制台模拟 */
-        .ui-console {
-            background: #1e1e1e; color: #d4d4d4; padding: 12px 16px; border-radius: 6px; font-family: monospace;
-            font-size: 13px; line-height: 1.6; margin: 16px 0; max-height: 300px; overflow-y: auto;
-            white-space: pre-wrap; word-break: break-all;
-        }
-        .ui-console .info { color: #9cdcfe; }
-        .ui-console .success { color: #6a9955; }
-        .ui-console .warn { color: #dcdcaa; }
-        .ui-console .error { color: #f48771; }
-
-        /* ========== 移动端适配 ========== */
-        @media (max-width: 768px) {
-            body { flex-direction: column; height: auto; overflow: auto; }
-            .sidebar { width: 100%; height: auto; border-right: none; border-bottom: 1px solid #e1e4e8; padding: 15px; max-height: 250px; }
-            .content { padding: 20px; margin: 0; height: auto; border-radius: 0; box-shadow: none; }
-            .ui-platform-switch, .ui-user-menu, .ui-actions { flex-wrap: wrap; }
-        }
-    </style>
+/* ---------- 响应式 ---------- */
+@media (max-width:1080px){
+  .layout{display:block;padding:0 16px}
+  .sidebar{position:static;width:auto;min-width:0;height:auto;margin:0 0 18px;border:1px solid var(--line);border-radius:var(--radius)}
+  .toc{max-height:280px}
+  .sheet{padding:8px 22px 30px}
+  .hero{padding:28px 24px}
+  .hero h1{font-size:24px}
+}
+@media print{
+  .sidebar,.top-btn,#progress{display:none}
+  body{background:#fff}.layout{padding:0}.sheet{border:0;box-shadow:none}
+}
+</style>
 </head>
 <body>
+<div id="progress"></div>
+<div class="layout">
 
-<!-- ==================== 左侧导航栏 ==================== -->
-<nav class="sidebar">
-    <div class="sidebar-header">
-        <h2>📚 目录导航</h2>
+  <nav class="sidebar">
+    <div class="brand">
+      <div class="brand-title"><span class="brand-mark">🚀</span><span>KolFinder 操作手册</span></div>
+      <div class="brand-sub">红人挖掘 · 相似推荐 · KOL 建联</div>
     </div>
-    <div class="sidebar-nav">
-        <ul>
-            <li><a href="#一产品简介" class="level-1">一、产品简介</a></li>
-
-            <li><a href="#二安装与加载" class="level-1">二、安装与加载</a></li>
-            <ul class="submenu">
-                <li><a href="#21-安装步骤" class="level-2">2.1 安装步骤</a></li>
-                <li><a href="#22-打开侧边栏" class="level-2">2.2 打开侧边栏</a></li>
-            </ul>
-
-            <li><a href="#三界面总览" class="level-1">三、界面总览</a></li>
-            <ul class="submenu">
-                <li><a href="#31-顶部栏" class="level-2">3.1 顶部栏</a></li>
-                <li><a href="#32-平台切换" class="level-2">3.2 平台切换</a></li>
-                <li><a href="#33-功能-tab" class="level-2">3.3 功能 Tab</a></li>
-                <li><a href="#34-状态指示器" class="level-2">3.4 状态指示器</a></li>
-                <li><a href="#35-日志控制台" class="level-2">3.5 日志控制台</a></li>
-            </ul>
-
-            <li><a href="#四登录与授权" class="level-1">四、登录与授权</a></li>
-            <ul class="submenu">
-                <li><a href="#41-google-登录" class="level-2">4.1 Google 登录</a></li>
-                <li><a href="#42-用户菜单" class="level-2">4.2 用户菜单</a></li>
-                <li><a href="#43-授权状态说明" class="level-2">4.3 授权状态说明</a></li>
-                <li><a href="#44-核销授权码" class="level-2">4.4 核销授权码</a></li>
-                <li><a href="#45-刷新分析规则" class="level-2">4.5 刷新分析规则</a></li>
-            </ul>
-
-            <li><a href="#五instagram-功能详解" class="level-1">五、Instagram 功能详解</a></li>
-            <ul class="submenu">
-                <li><a href="#51-竞品红人挖掘" class="level-2">5.1 竞品红人挖掘</a></li>
-                <li><a href="#52-红人数据分析" class="level-2">5.2 红人数据分析</a></li>
-                <li><a href="#53-相似红人推荐" class="level-2">5.3 相似红人推荐</a></li>
-                <li><a href="#54-hashtag-红人挖掘" class="level-2">5.4 Hashtag 红人挖掘</a></li>
-            </ul>
-
-            <li><a href="#六youtube-功能详解" class="level-1">六、YouTube 功能详解</a></li>
-            <ul class="submenu">
-                <li><a href="#61-红人自动化挖掘" class="level-2">6.1 红人自动化挖掘</a></li>
-                <li><a href="#62-红人数据分析" class="level-2">6.2 红人数据分析</a></li>
-                <li><a href="#63-相似红人推荐" class="level-2">6.3 相似红人推荐</a></li>
-            </ul>
-
-            <li><a href="#七日志与任务恢复" class="level-1">七、日志与任务恢复</a></li>
-            <ul class="submenu">
-                <li><a href="#71-日志控制台" class="level-2">7.1 日志控制台</a></li>
-                <li><a href="#72-任务恢复" class="level-2">7.2 任务恢复</a></li>
-                <li><a href="#73-数据导出" class="level-2">7.3 数据导出</a></li>
-            </ul>
-
-            <li><a href="#八常见问题-faq" class="level-1">八、常见问题 FAQ</a></li>
-            <ul class="submenu">
-                <li><a href="#q1" class="level-2">Q1 标签页不在前台</a></li>
-                <li><a href="#q2" class="level-2">Q2 采集为 0 条</a></li>
-                <li><a href="#q3" class="level-2">Q3 评论数为 0</a></li>
-                <li><a href="#q4" class="level-2">Q4 如何停止任务</a></li>
-                <li><a href="#q5" class="level-2">Q5 刷新页面数据还在吗</a></li>
-                <li><a href="#q6" class="level-2">Q6 需要登录吗</a></li>
-                <li><a href="#q8" class="level-2">Q8 采集速度慢</a></li>
-                <li><a href="#q9" class="level-2">Q9 数据安全吗</a></li>
-            </ul>
-            <li><a href="#附录功能对照表" class="level-1">附录：功能对照表</a></li>
-        </ul>
+    <div class="filter"><input id="tocFilter" type="search" placeholder="搜索目录 / 功能名" aria-label="搜索目录"></div>
+    <div class="toc" id="toc">
+        <a class="toc-l1" href="#一-产品概述" data-target="一-产品概述">一、产品概述</a>
+        <a class="toc-l2" href="#1-1-KolFinder-是什么" data-target="1-1-KolFinder-是什么">1.1 KolFinder 是什么</a>
+        <a class="toc-l2" href="#1-2-核心能力" data-target="1-2-核心能力">1.2 核心能力</a>
+        <a class="toc-l2" href="#1-3-平台与功能一览" data-target="1-3-平台与功能一览">1.3 平台与功能一览</a>
+        <a class="toc-l2" href="#1-4-使用前提-三个-缺一不可" data-target="1-4-使用前提-三个-缺一不可">1.4 使用前提（三个，缺一不可）</a>
+        <a class="toc-l2" href="#1-5-数据与隐私边界" data-target="1-5-数据与隐私边界">1.5 数据与隐私边界</a>
+        <a class="toc-l1" href="#二-快速上手-4-步" data-target="二-快速上手-4-步">二、快速上手（4 步）</a>
+        <a class="toc-l1" href="#三-最佳实践" data-target="三-最佳实践">三、最佳实践</a>
+        <a class="toc-l2" href="#3-1-一条完整的红人开发链路" data-target="3-1-一条完整的红人开发链路">3.1 一条完整的红人开发链路</a>
+        <a class="toc-l2" href="#3-2-六条实操建议" data-target="3-2-六条实操建议">3.2 六条实操建议</a>
+        <a class="toc-l2" href="#3-3-遇到问题怎么办" data-target="3-3-遇到问题怎么办">3.3 遇到问题怎么办</a>
+        <a class="toc-l1" href="#四-常见问题-请先看这一章" data-target="四-常见问题-请先看这一章">四、常见问题（请先看这一章）</a>
+        <a class="toc-l2" href="#Q1-登录失败" data-target="Q1-登录失败">Q1 登录失败</a>
+        <a class="toc-l2" href="#Q2-登录成功-但任务一点开始就失败-提示未授权" data-target="Q2-登录成功-但任务一点开始就失败-提示未授权">Q2 登录成功，但任务一点开始就失败，提示未授权</a>
+        <a class="toc-l2" href="#Q3-Instagram-相似红人推荐-跑完是-0-条" data-target="Q3-Instagram-相似红人推荐-跑完是-0-条">Q3 Instagram「相似红人推荐」跑完是 0 条</a>
+        <a class="toc-l2" href="#Q4-任务跑完了-但没有-Excel-文件下载" data-target="Q4-任务跑完了-但没有-Excel-文件下载">Q4 任务跑完了，但没有 Excel 文件下载</a>
+        <a class="toc-l2" href="#Q5-采集速度很慢-或者中途卡住" data-target="Q5-采集速度很慢-或者中途卡住">Q5 采集速度很慢，或者中途卡住</a>
+        <a class="toc-l2" href="#Q6-中途关掉侧边栏-数据会丢吗" data-target="Q6-中途关掉侧边栏-数据会丢吗">Q6 中途关掉侧边栏，数据会丢吗</a>
+        <a class="toc-l2" href="#Q7-导出的-Excel-里为什么没有-不达标-的那些行" data-target="Q7-导出的-Excel-里为什么没有-不达标-的那些行">Q7 导出的 Excel 里为什么没有「不达标」的那些行</a>
+        <a class="toc-l2" href="#Q8-换了电脑-重装浏览器-模板和授权还在吗" data-target="Q8-换了电脑-重装浏览器-模板和授权还在吗">Q8 换了电脑 / 重装浏览器，模板和授权还在吗</a>
+        <a class="toc-l2" href="#Q9-采集规则是什么-为什么要-刷新规则" data-target="Q9-采集规则是什么-为什么要-刷新规则">Q9 采集规则是什么，为什么要「刷新规则」</a>
+        <a class="toc-l2" href="#Q10-我可以同时跑几个任务" data-target="Q10-我可以同时跑几个任务">Q10 我可以同时跑几个任务</a>
+        <a class="toc-l1" href="#五-登录与授权" data-target="五-登录与授权">五、登录与授权</a>
+        <a class="toc-l2" href="#5-1-登录-头部-登录-按钮" data-target="5-1-登录-头部-登录-按钮">5.1 登录（头部「登录」按钮）</a>
+        <a class="toc-l2" href="#5-2-头像菜单-鼠标悬停即展开-也可点击" data-target="5-2-头像菜单-鼠标悬停即展开-也可点击">5.2 头像菜单（鼠标悬停即展开，也可点击）</a>
+        <a class="toc-l2" href="#5-3-授权状态的四种说法" data-target="5-3-授权状态的四种说法">5.3 授权状态的四种说法</a>
+        <a class="toc-l2" href="#5-4-购买授权码" data-target="5-4-购买授权码">5.4 购买授权码</a>
+        <a class="toc-l2" href="#5-5-核销授权码" data-target="5-5-核销授权码">5.5 核销授权码</a>
+        <a class="toc-l2" href="#5-6-刷新授权" data-target="5-6-刷新授权">5.6 刷新授权</a>
+        <a class="toc-l1" href="#六-右侧快捷栏" data-target="六-右侧快捷栏">六、右侧快捷栏</a>
+        <a class="toc-l1" href="#七-界面总览与平台切换" data-target="七-界面总览与平台切换">七、界面总览与平台切换</a>
+        <a class="toc-l2" href="#7-1-头部-从左到右" data-target="7-1-头部-从左到右">7.1 头部（从左到右）</a>
+        <a class="toc-l2" href="#7-2-功能-Tab" data-target="7-2-功能-Tab">7.2 功能 Tab</a>
+        <a class="toc-l2" href="#7-3-表单区" data-target="7-3-表单区">7.3 表单区</a>
+        <a class="toc-l2" href="#7-4-状态栏" data-target="7-4-状态栏">7.4 状态栏</a>
+        <a class="toc-l2" href="#7-5-任务状态横幅" data-target="7-5-任务状态横幅">7.5 任务状态横幅</a>
+        <a class="toc-l2" href="#7-6-实时运行日志" data-target="7-6-实时运行日志">7.6 📋 实时运行日志</a>
+        <a class="toc-l2" href="#7-7-断点恢复弹窗" data-target="7-7-断点恢复弹窗">7.7 断点恢复弹窗</a>
+        <a class="toc-l2" href="#7-8-平台切换机制说明" data-target="7-8-平台切换机制说明">7.8 平台切换机制说明</a>
+        <a class="toc-l1" href="#八-Instagram-功能详解" data-target="八-Instagram-功能详解">八、Instagram 功能详解</a>
+        <a class="toc-l2" href="#8-1-相似红人推荐" data-target="8-1-相似红人推荐">8.1 相似红人推荐</a>
+        <a class="toc-l2" href="#8-2-竞品红人挖掘" data-target="8-2-竞品红人挖掘">8.2 竞品红人挖掘</a>
+        <a class="toc-l2" href="#8-3-话题红人挖掘" data-target="8-3-话题红人挖掘">8.3 话题红人挖掘</a>
+        <a class="toc-l1" href="#九-YouTube-功能详解" data-target="九-YouTube-功能详解">九、YouTube 功能详解</a>
+        <a class="toc-l2" href="#9-1-红人自动化挖掘" data-target="9-1-红人自动化挖掘">9.1 红人自动化挖掘</a>
+        <a class="toc-l2" href="#9-2-相似红人推荐" data-target="9-2-相似红人推荐">9.2 相似红人推荐</a>
+        <a class="toc-l1" href="#十-TikTok-功能详解" data-target="十-TikTok-功能详解">十、TikTok 功能详解</a>
+        <a class="toc-l2" href="#10-1-红人自动化挖掘" data-target="10-1-红人自动化挖掘">10.1 红人自动化挖掘</a>
+        <a class="toc-l2" href="#10-2-相似红人推荐" data-target="10-2-相似红人推荐">10.2 相似红人推荐</a>
+        <a class="toc-l1" href="#十一-KOL-建联-邮件群发" data-target="十一-KOL-建联-邮件群发">十一、KOL 建联（邮件群发）</a>
+        <a class="toc-l1" href="#十二-通用机制与导出规则" data-target="十二-通用机制与导出规则">十二、通用机制与导出规则</a>
+        <a class="toc-l2" href="#12-1-采集结果的三种去向" data-target="12-1-采集结果的三种去向">12.1 采集结果的三种去向</a>
+        <a class="toc-l2" href="#12-2-Excel-文件统一样式" data-target="12-2-Excel-文件统一样式">12.2 Excel 文件统一样式</a>
+        <a class="toc-l2" href="#12-3-去重清单怎么准备" data-target="12-3-去重清单怎么准备">12.3 去重清单怎么准备</a>
+        <a class="toc-l2" href="#12-4-各功能导出列数速查" data-target="12-4-各功能导出列数速查">12.4 各功能导出列数速查</a>
+        <a class="toc-l1" href="#附录-A-界面文案速查" data-target="附录-A-界面文案速查">附录 A：界面文案速查</a>
+        <a class="toc-l1" href="#附录-B-规则类型对照-规则-弹窗里的-8-个选项" data-target="附录-B-规则类型对照-规则-弹窗里的-8-个选项">附录 B：规则类型对照（「规则」弹窗里的 8 个选项）</a>
+        <div class="toc-empty" id="tocEmpty" hidden>没有匹配的章节</div>
     </div>
-</nav>
-
-<!-- ==================== 右侧正文 ==================== -->
-<main class="content">
-
-    <h1>KOL Finder Pro 用户操作手册</h1>
-    <blockquote><p>现已经更新到最新2.0版本，功能进行了重大升级!!!</p></blockquote>
-    <hr>
-
-    <!-- ===== 目录锚点 ===== -->
-    <h2>目录</h2>
-    <ol>
-        <li><a href="#一产品简介">产品简介</a></li>
-        <li><a href="#二安装与加载">安装与加载</a></li>
-        <li><a href="#三界面总览">界面总览</a></li>
-        <li><a href="#四登录与授权">登录与授权</a></li>
-        <li><a href="#五instagram-功能详解">Instagram 功能详解</a>
-            <ul>
-                <li>5.1 竞品红人挖掘</li>
-                <li>5.2 红人数据分析</li>
-                <li>5.3 相似红人推荐</li>
-                <li>5.4 Hashtag 红人挖掘</li>
-            </ul>
-        </li>
-        <li><a href="#六youtube-功能详解">YouTube 功能详解</a>
-            <ul>
-                <li>6.1 红人自动化挖掘</li>
-                <li>6.2 红人数据分析</li>
-                <li>6.3 相似红人推荐</li>
-            </ul>
-        </li>
-        <li><a href="#七日志与任务恢复">日志与任务恢复</a></li>
-        <li><a href="#八常见问题-faq">常见问题 FAQ</a></li>
-        <li><a href="#附录功能对照表">附录：功能对照表</a></li>
-    </ol>
-    <hr>
-
-    <!-- ================================================================ -->
-    <h2 id="一产品简介">一、产品简介</h2>
-    <p><strong>KOL Finder</strong> 是一款专业的社交媒体红人（KOL）挖掘与分析工具，支持 <strong>Instagram</strong> 和 <strong>YouTube</strong> 两大平台。</p>
-
-    <h3>核心能力</h3>
-    <table>
-        <thead><tr><th>能力</th><th>说明</th></tr></thead>
-        <tbody>
-        <tr><td>🔍 红人挖掘</td><td>根据竞品账号或话题批量发现目标红人</td></tr>
-        <tr><td>📊 数据分析</td><td>深入分析红人的发帖频率、互动率、粉丝等关键指标</td></tr>
-        <tr><td>🔗 相似推荐</td><td>基于已有红人，推荐其相似账号，快速拓展红人矩阵</td></tr>
-        <tr><td>📥 数据导出</td><td>所有采集结果支持 Excel/CSV 导出，方便二次利用</td></tr>
-        </tbody>
-    </table>
-
-    <h3>适用场景</h3>
-    <!-- 图片占位 -->
-    <img src="images/kind-finder.jpg" alt="KOL Finder 适用场景示意图">
-
-    <hr>
-
-    <!-- ================================================================ -->
-    <h2 id="二安装与加载">二、安装与加载</h2>
-    <h3 id="21-安装步骤">2.1 安装步骤</h3>
-    <ol>
-        <li>谷歌应用商店搜索 <code>KOL Finder</code> 或者 <code>pathofnow</code></li>
-        <li>在 KOL Finder 插件详情页点击「添加至 Chrome」按钮并确认授权</li>
-        <li>安装完成后，在浏览器右上角扩展程序列表中将图标固定，点击即可直接启动</li>
-    </ol>
-    <img src="images/image-20260816102944384.png" alt="安装后固定图标示意">
-
-    <h3 id="22-打开侧边栏">2.2 打开侧边栏</h3>
-    <p>点击工具栏的插件图标，侧边栏将自动展开。建议<strong>固定</strong>该扩展到工具栏以便快速访问。</p>
-
-    <hr>
-
-    <!-- ================================================================ -->
-    <h2 id="三界面总览">三、界面总览</h2>
-    <img src="images/image-20260816103245130.png" alt="插件界面总览">
-
-    <h3 id="31-顶部栏">3.1 顶部栏</h3>
-    <table>
-        <thead><tr><th>元素</th><th>功能</th></tr></thead>
-        <tbody>
-        <tr><td>🚀 KOL Finder</td><td>品牌标识</td></tr>
-        <tr><td>📢 公告栏</td><td>滚动显示最新公告，点击 ✕ 可关闭</td></tr>
-        <tr><td>「登录」按钮</td><td>点击进行 Google 账号登录</td></tr>
-        <tr><td>头像按钮</td><td>登录后显示，点击展开用户菜单</td></tr>
-        </tbody>
-    </table>
-
-    <h3 id="32-平台切换">3.2 平台切换</h3>
-    <p>在功能区上方有两个大按钮：</p>
-    <div class="ui-platform-switch">
-        <span class="ui-btn-platform active">📷 Instagram 采集</span>
-        <span class="ui-btn-platform">▶ YouTube 采集</span>
-    </div>
-    <p>点击即可切换，每个平台有独立的功能 Tab 和配置。</p>
-
-    <h3 id="33-功能-tab">3.3 功能 Tab</h3>
-    <p>每个平台内有多个功能子 Tab，点击切换不同功能。详见后续各平台章节。</p>
-
-    <h3 id="34-状态指示器">3.4 状态指示器</h3>
-    <p>显示当前任务状态，如「等待开始...」「采集中...」「分析完成」等。</p>
-
-    <h3 id="35-日志控制台">3.5 日志控制台</h3>
-    <p>实时显示采集过程中的关键信息，帮助你了解进度和排查问题。点击右上角「清空」可清除日志。</p>
-
-    <hr>
-
-    <!-- ================================================================ -->
-    <h2 id="四登录与授权">四、登录与授权</h2>
-    <h3 id="41-google-登录">4.1 Google 登录</h3>
-    <ol>
-        <li>点击顶部栏的 <strong>「登录」</strong> 按钮</li>
-        <li>在弹出的 Google 登录页面选择你的账号</li>
-        <li>授权扩展获取基本信息</li>
-        <li>登录成功后，按钮变为你的头像首字母</li>
-    </ol>
-
-    <h3 id="42-用户菜单">4.2 用户菜单</h3>
-    <p>点击头像按钮展开下拉菜单：</p>
-    <table>
-        <thead><tr><th>菜单项</th><th>功能</th></tr></thead>
-        <tbody>
-        <tr><td>👤 用户信息</td><td>显示姓名、邮箱、授权状态</td></tr>
-        <tr><td>🛒 购买授权码</td><td>跳转到购买页面</td></tr>
-        <tr><td>🔑 核销授权码</td><td>输入授权码激活会员</td></tr>
-        <tr><td>🔄 刷新授权</td><td>重新验证授权状态</td></tr>
-        <tr><td>⚙️ 刷新分析规则</td><td>从服务器同步最新分析规则</td></tr>
-        <tr><td>💬 联系我们</td><td>跳转到客服页面</td></tr>
-        <tr><td>📖 帮助与使用指南</td><td>跳转到使用文档</td></tr>
-        <tr><td>🚪 退出登录</td><td>清除登录状态</td></tr>
-        </tbody>
-    </table>
-    <img src="images/image-20260816103702613.png" alt="用户菜单展开示意">
-
-    <h3 id="43-授权状态说明">4.3 授权状态说明</h3>
-    <p>登录后，头像下方会显示授权状态徽章：</p>
-    <table>
-        <thead><tr><th>状态</th><th>含义</th></tr></thead>
-        <tbody>
-        <tr><td>未授权</td><td>尚未激活，需要核销授权码</td></tr>
-        <tr><td>已授权 到期: 2027-08-24</td><td>正常授权，显示到期时间</td></tr>
-        </tbody>
-    </table>
-
-    <h3 id="44-核销授权码">4.4 核销授权码</h3>
-    <ol>
-        <li>点击头像 → 「核销授权码」</li>
-        <li>在弹窗中输入授权码</li>
-        <li>点击「确定」完成核销</li>
-    </ol>
-
-    <h3 id="45-刷新分析规则">4.5 刷新分析规则</h3>
-    <p>服务器会持续更新分析规则（如最新的 Instagram 字段路径、YouTube 选择器等）。当遇到采集异常时：</p>
-    <ol>
-        <li>点击头像 → 「刷新分析规则」</li>
-        <li>选择要刷新的规则类型</li>
-        <li>点击「确定」从服务器拉取最新规则</li>
-    </ol>
-
-    <hr>
-
-    <!-- ================================================================ -->
-    <h2 id="五instagram-功能详解">五、Instagram 功能详解</h2>
-    <p>点击顶部 <strong>📷 Instagram 采集</strong> 切换到 Instagram 平台。</p>
-    <blockquote><p><strong>前置条件</strong>：你需要在 Chrome 中已登录 Instagram 账号（<a href="https://www.instagram.com" target="_blank">https://www.instagram.com</a>）。建议使用 Chrome 常规模式而非无痕模式。</p></blockquote>
-
-    <h3 id="51-竞品红人挖掘">5.1 竞品红人挖掘</h3>
-    <p><strong>用途</strong>：输入竞品/品牌方的 Instagram 主页，自动采集其帖子中@竞品/品牌方的红人账号，形成竞品红人池。</p>
-    <h4>操作步骤</h4>
-    <ol>
-        <li>点击 <strong>「竞品红人挖掘」</strong> Tab</li>
-        <li>填写配置：
-            <table>
-                <thead><tr><th>字段</th><th>说明</th><th>示例</th></tr></thead>
-                <tbody>
-                <tr><td><strong>竞品 Ins 主页链接</strong></td><td>竞品或品牌方的 Instagram URL</td><td><code>https://www.instagram.com/coutgo.official/</code></td></tr>
-                <tr><td><strong>采集阈值</strong></td><td>要分析的帖子数量（10-100）</td><td><code>50</code></td></tr>
-                <tr><td><strong>最小评论数过滤</strong></td><td>只保留评论数 ≥ 此值的帖子对应的红人</td><td><code>0</code>（不过滤）</td></tr>
-                <tr><td><strong>最小点赞数过滤</strong></td><td>只保留点赞数 ≥ 此值的帖子对应的红人</td><td><code>0</code>（不过滤）</td></tr>
-                </tbody>
-            </table>
-        </li>
-        <li>点击 <strong>「🏷️ 开始挖掘KOL」</strong></li>
-        <li>等待采集完成，日志中会显示进度</li>
-        <li>点击 <strong>「📥 导出红人列表」</strong> 下载 Excel 结果</li>
-    </ol>
-
-    <h4>采集流程</h4>
-    <pre>1. 打开竞品主页 → 滚动加载帖子
-2. 提取帖子中的 @竞品/品牌方的红人账号 的KOL用户名
-3. 自动去重、过滤（评论数/点赞数）
-4. 汇总红人列表 → 可导出</pre>
-
-    <h4>结果字段说明</h4>
-    <table>
-        <thead><tr><th>字段</th><th>含义</th></tr></thead>
-        <tbody>
-        <tr><td>账户名称</td><td>红人的 Instagram 用户名</td></tr>
-        <tr><td>帖子链接</td><td>发现该红人的帖子 URL</td></tr>
-        <tr><td>媒体类型</td><td>图片/视频/轮播图文</td></tr>
-        <tr><td>点赞数</td><td>该帖子的点赞数</td></tr>
-        <tr><td>评论数</td><td>该帖子的评论数</td></tr>
-        <tr><td>帖子内容</td><td>该帖子包含的文案或文字描述</td></tr>
-        <tr><td>用户主页链接</td><td>红人的 Instagram 主页 URL</td></tr>
-        <tr><td>粉丝数</td><td>红人当前的关注者数量</td></tr>
-        <tr><td>帖子总数</td><td>红人累计发布的帖子数量</td></tr>
-        <tr><td>用户简介</td><td>红人主页的个人介绍</td></tr>
-        <tr><td>邮箱</td><td>红人简介里面公开的联系邮箱</td></tr>
-        <tr><td>关注数</td><td>红人关注的其他账号数量</td></tr>
-        <tr><td>昵称</td><td>红人主页显示的真实姓名或昵称</td></tr>
-        <tr><td>是否认证</td><td>红人是否拥有 Instagram 官方认证（蓝V）</td></tr>
-        <tr><td>账户所在地</td><td>红人账号所属的国家或地区</td></tr>
-        <tr><td>加入日期</td><td>红人入驻该平台的日期</td></tr>
-        <tr><td>分析视频数</td><td>红人活跃度和互动率分析覆盖的红人视频样本总数</td></tr>
-        <tr><td>总跨越天数</td><td>红人视频样本总数中视频发布时间最早和最晚的间隔天数</td></tr>
-        <tr><td>平均发帖间隔天数</td><td>平均每个帖子之间的发布时间间隔（天）</td></tr>
-        <tr><td>周均发帖频次</td><td>每周平均发布帖子的数量</td></tr>
-        <tr><td>活跃度标签</td><td>基于发帖频次等指标给出的活跃程度分类标签</td></tr>
-        <tr><td>平均点赞数</td><td>分析周期内所有帖子的平均点赞数</td></tr>
-        <tr><td>平均评论数</td><td>分析周期内所有帖子的平均评论数</td></tr>
-        </tbody>
-    </table>
-    <blockquote><p>💡 <strong>提示</strong>：如需指定分析红人视频的样本数或者还需要分析平均播放数，需要使用「红人数据分析」功能进一步分析。</p></blockquote>
-
-    <hr>
-
-    <h3 id="52-红人数据分析">5.2 红人数据分析</h3>
-    <p><strong>用途</strong>：对单个红人进行深度画像分析，获取粉丝数、帖子数、活跃度、互动率等关键指标。</p>
-    <h4>操作步骤</h4>
-    <ol>
-        <li>点击 <strong>「红人数据分析」</strong> Tab</li>
-        <li>填写配置：
-            <table>
-                <thead><tr><th>字段</th><th>说明</th><th>示例</th></tr></thead>
-                <tbody>
-                <tr><td><strong>红人 Ins 主页链接</strong></td><td>目标红人的 Instagram URL</td><td><code>https://www.instagram.com/sportscenter</code></td></tr>
-                <tr><td><strong>采集阈值</strong></td><td>分析近 N 条动态（5-100）</td><td><code>20</code></td></tr>
-                </tbody>
-            </table>
-        </li>
-        <li>点击 <strong>「📈 开始分析红人」</strong></li>
-        <li>等待采集完成，日志中会显示分析进度</li>
-        <li>点击 <strong>「📄 导出分析报告」</strong> 下载 Excel 结果</li>
-    </ol>
-
-    <h4>分析流程</h4>
-    <pre>1. 打开红人主页 → 采集账户信息（粉丝数、帖子数、认证状态）
-2. 采集最近 N 条帖子 → 获取每条的点赞数、评论数、发布时间
-3. 采集 Reels 数据 → 获取播放量
-4. 合并帖子 + Reels 数据 → 计算各项指标
-5. 输出分析报告</pre>
-
-    <h4>分析指标说明</h4>
-    <table>
-        <thead><tr><th>指标</th><th>计算方式</th><th>含义</th></tr></thead>
-        <tbody>
-        <tr><td>粉丝数</td><td>Instagram 原始数据</td><td>红人当前粉丝量</td></tr>
-        <tr><td>帖子总数</td><td>Instagram 原始数据</td><td>红人发布的总帖子数</td></tr>
-        <tr><td>账户所在地</td><td>About This Account 数据</td><td>红人注册地区</td></tr>
-        <tr><td>加入日期</td><td>About This Account 数据</td><td>账号创建时间</td></tr>
-        <tr><td>平均点赞数</td><td>近 N 条帖子点赞数平均值</td><td>红人内容的基础受欢迎度</td></tr>
-        <tr><td>平均评论数</td><td>近 N 条帖子评论数平均值</td><td>红人粉丝互动深度</td></tr>
-        <tr><td>平均播放数</td><td>近 N 条帖子播放数平均值</td><td>红人视频的触达力</td></tr>
-        <tr><td>活跃率</td><td>发帖频率分析</td><td>红人的内容产出活跃度</td></tr>
-        <tr><td>互动率</td><td>(点赞+评论)/粉丝数</td><td>红人粉丝互动质量</td></tr>
-        </tbody>
-    </table>
-
-    <h4>日志关键字解读</h4>
-    <pre>📊 账户信息: ufc | 粉丝=50452754 | 帖子=46927 | 认证=true    ← 账户基本信息
-📥 首屏重放：1 条响应，12 edges → 12 有效节点                   ← 首屏帖子捕获
-📊 已采集 10 条帖子（获取12条，过滤2条（置顶=2））...            ← 过滤说明
-📊 简介: 所在地=美国 | 加入=2012年2月                           ← About This Account
-🎬 跳转 Reels 页面                                              ← Reels 采集
-📊 已收集 12 条 Reels...                                        ← Reels 数量
-🔗 合并 Reels 播放数据到帖子                                     ← 数据合并
-📊 帖子 10 条 | Reels 24 条                                      ← 合并结果
-✅ 匹配到播放数: 10/10 条                                        ← 播放数匹配
-📈 分析帖子活跃度+互动率...                                      ← 指标计算</pre>
-
-    <hr>
-
-    <h3 id="53-相似红人推荐">5.3 相似红人推荐</h3>
-    <p><strong>用途</strong>：指定一个标杆红人，自动推荐 Instagram 平台上的相似红人账号，快速拓展红人矩阵。</p>
-    <h4>操作步骤</h4>
-    <ol>
-        <li>点击 <strong>「相似红人推荐」</strong> Tab</li>
-        <li>填写配置：
-            <table>
-                <thead><tr><th>字段</th><th>说明</th><th>示例</th></tr></thead>
-                <tbody>
-                <tr><td><strong>对标红人 Ins 主页链接</strong></td><td>标杆红人的 Instagram URL</td><td><code>https://www.instagram.com/sportscenter</code></td></tr>
-                <tr><td><strong>采集阈值</strong></td><td>推荐数量（5-100）</td><td><code>50</code></td></tr>
-                </tbody>
-            </table>
-        </li>
-        <li>点击 <strong>「🔍 开始推荐相似红人」</strong></li>
-        <li>等待采集完成</li>
-        <li>点击 <strong>「📥 导出推荐列表」</strong> 下载结果</li>
-    </ol>
-    <h4>推荐流程</h4>
-    <pre>1. 打开标杆红人主页 → 采集账户信息
-2. 逐个跳转推荐红人主页 → 进行深度画像分析
-3. 汇总推荐列表 → 可导出</pre>
-    <blockquote><p>💡 <strong>提示</strong>：每天不要频繁大量使用，每天建议不超过160个相似红人，如果超过，有可能会被 Instagram 平台限制24小时内不能使用该功能。</p></blockquote>
-
-    <hr>
-
-    <h3 id="54-hashtag-红人挖掘">5.4 Hashtag 红人挖掘</h3>
-    <p><strong>用途</strong>：通过话题标签（Hashtag）挖掘相关红人，适合按领域/主题发现红人。</p>
-    <h4>操作步骤</h4>
-    <ol>
-        <li>点击 <strong>「Hashtag红人挖掘」</strong> Tab</li>
-        <li>填写配置：
-            <table>
-                <thead><tr><th>字段</th><th>说明</th><th>示例</th></tr></thead>
-                <tbody>
-                <tr><td><strong>话题标签</strong></td><td>要搜索的 Hashtag（无需 # 号）</td><td><code>fashion</code></td></tr>
-                <tr><td><strong>采集阈值</strong></td><td>分析帖子数量（10-100）</td><td><code>30</code></td></tr>
-                <tr><td><strong>最小评论数过滤</strong></td><td>只保留评论数 ≥ 此值的帖子对应的红人</td><td><code>0</code>（不过滤）</td></tr>
-                <tr><td><strong>最小点赞数过滤</strong></td><td>只保留点赞数 ≥ 此值的帖子对应的红人</td><td><code>0</code>（不过滤）</td></tr>
-                </tbody>
-            </table>
-        </li>
-        <li>点击 <strong>「开挖挖掘红人」</strong></li>
-    </ol>
-    <h4>采集流程</h4>
-    <pre>1. 打开 hashtag 关键词搜索页 → 滚动加载帖子
-2. 提取帖子中的 KOL 用户名
-3. 自动去重、过滤（评论数/点赞数）
-4. 汇总红人列表 → 可导出</pre>
-    <h4>结果字段说明</h4>
-    <p>同 <a href="#51-竞品红人挖掘">5.1 竞品红人挖掘</a> 结果字段。</p>
-    <blockquote><p>💡 <strong>提示</strong>：如需指定分析红人视频的样本数或者需要分析平均播放数，需要使用「红人数据分析」功能进一步分析。</p></blockquote>
-
-    <hr>
-
-    <!-- ================================================================ -->
-    <h2 id="六youtube-功能详解">六、YouTube 功能详解</h2>
-    <p>点击顶部 <strong>▶ YouTube 采集</strong> 切换到 YouTube 平台。</p>
-    <blockquote><p><strong>前置条件</strong>：需要在 Chrome 中登录 YouTube/Google 账号。建议使用与授权时相同的 Google 账号以获得最佳体验。</p></blockquote>
-
-    <h3 id="61-红人自动化挖掘">6.1 红人自动化挖掘</h3>
-    <p><strong>用途</strong>：根据关键词在 YouTube 搜索结果中批量挖掘红人频道，获取频道信息和视频数据。</p>
-    <h4>操作步骤</h4>
-    <ol>
-        <li>点击 <strong>「红人自动化挖掘」</strong> Tab</li>
-        <li>填写配置：
-            <table>
-                <thead><tr><th>字段</th><th>说明</th><th>示例</th></tr></thead>
-                <tbody>
-                <tr><td><strong>搜索关键词</strong></td><td>YouTube 搜索关键词</td><td><code>科技</code></td></tr>
-                <tr><td><strong>时长</strong></td><td>视频时长过滤</td><td><code>不限</code> / <code>3分钟以下</code> / <code>3-20分钟</code> / <code>20分钟以上</code></td></tr>
-                <tr><td><strong>上传日期</strong></td><td>上传时间过滤</td><td><code>不限</code> / <code>今天</code> / <code>本周</code> / <code>本月</code> / <code>今年</code></td></tr>
-                <tr><td><strong>优先顺序</strong></td><td>排序方式</td><td><code>相关程度</code> / <code>上传日期</code> / <code>热门程度</code></td></tr>
-                <tr><td><strong>目标采集视频数量</strong></td><td>要分析的视频数量</td><td><code>30</code></td></tr>
-                <tr><td><strong>开启深度采集</strong></td><td>是否深入采集点赞/评论/频道信息</td><td>✅ 勾选</td></tr>
-                </tbody>
-            </table>
-        </li>
-        <li>点击 <strong>「▶ 开始挖掘KOL」</strong></li>
-        <li>等待采集完成</li>
-        <li>点击 <strong>「📥 导出结果」</strong> 下载 Excel</li>
-    </ol>
-
-    <h4>采集流程</h4>
-    <pre>1. 在 YouTube 搜索页输入关键词 → 应用过滤条件
-2. 滚动搜索结果页 → 收集视频列表
-3. 进入每个视频详情页 → 提取：
-   - 标题、链接、频道名
-   - 观看数、点赞数、评论数
-   - 发布日期（转换为中国标准时间）
-   - 频道订阅数
-4. 自动去重 → 汇总红人列表 → 可导出</pre>
-
-    <h4>关于深度采集</h4>
-    <p>勾选「开启深度采集」后，系统会：</p>
-    <ul>
-        <li>进入每个视频详情页获取<strong>精确的观看数</strong>（覆盖搜索页的估算值）</li>
-        <li>提取视频<strong>评论数</strong>（需要滚动加载）</li>
-        <li>获取<strong>频道信息</strong>（订阅数、频道链接）</li>
-    </ul>
-    <blockquote><p>⏱ 深度采集会增加采集时间，但数据更准确。如果只需要视频列表，可取消勾选。</p></blockquote>
-
-    <h4>结果字段说明</h4>
-    <table>
-        <thead><tr><th>字段</th><th>含义</th></tr></thead>
-        <tbody>
-        <tr><td>视频标题</td><td>YouTube 视频标题</td></tr>
-        <tr><td>视频链接</td><td>视频 URL（Shorts 链接自动转换为标准格式）</td></tr>
-        <tr><td>频道名称</td><td>发布视频的频道名</td></tr>
-        <tr><td>频道链接</td><td>频道 URL</td></tr>
-        <tr><td>观看数</td><td>视频播放量</td></tr>
-        <tr><td>订阅者数</td><td>粉丝数量</td></tr>
-        <tr><td>总视频数</td><td>发布的总视频数</td></tr>
-        <tr><td>总观看数</td><td>所有视频的总观看数</td></tr>
-        <tr><td>点赞数</td><td>视频点赞数</td></tr>
-        <tr><td>评论数</td><td>视频评论数</td></tr>
-        <tr><td>发布时间</td><td>视频的发布时间</td></tr>
-        <tr><td>国家</td><td>博主的地理位置</td></tr>
-        <tr><td>频道简介</td><td>描述频道的内容</td></tr>
-        <tr><td>邮箱</td><td>描述内容中公布的公开邮箱</td></tr>
-        </tbody>
-    </table>
-
-    <h3 id="62-红人数据分析">6.2 红人数据分析</h3>
-    <p><strong>用途</strong>：对 YouTube 红人频道进行深度分析。</p>
-    <blockquote><p>⚠️ <strong>注意</strong>：此功能正在开发中，当前按钮为灰色预留状态。</p></blockquote>
-
-    <h3 id="63-相似红人推荐">6.3 相似红人推荐</h3>
-    <p><strong>用途</strong>：基于标杆 YouTube 红人推荐相似频道。</p>
-    <blockquote><p>⚠️ <strong>注意</strong>：此功能正在开发中，当前按钮为灰色预留状态。</p></blockquote>
-
-    <hr>
-
-    <!-- ================================================================ -->
-    <h2 id="七日志与任务恢复">七、日志与任务恢复</h2>
-    <h3 id="71-日志控制台">7.1 日志控制台</h3>
-    <p>侧边栏底部的黑色控制台实时显示采集日志：</p>
-    <div class="ui-console">
-        [14:43:23] <span class="info">🔗 跳转红人主页: https://www.instagram.com/ufc</span>
-        [14:43:30]   └─ 📂 主页加载完成，渲染等待 5553ms
-        [14:43:30]   └─ ⏳ 等待账户数据...
-        [14:43:31]   └─ 📊 账户信息: ufc | 粉丝=50452754 | 帖子=46927 | 认证=true
-        [14:43:31]   └─ 📥 首屏重放：1 条响应，12 edges → 12 有效节点
-        [14:43:37]   └─ 📊 已采集 10 条帖子...
-        [14:43:52]   └─ <span class="success">✅ 匹配到播放数: 10/10 条</span>
-        [14:43:52]   └─ 📈 分析帖子活跃度+互动率...
-        [14:43:55]   └─ 📊 分析完成！
-        [14:43:55] <span class="success">🎉 任务全部结束！</span>
-    </div>
-
-    <h4>日志级别说明</h4>
-    <table>
-        <thead><tr><th>图标</th><th>含义</th></tr></thead>
-        <tbody>
-        <tr><td>🔗</td><td>页面跳转</td></tr>
-        <tr><td>📂</td><td>页面加载完成</td></tr>
-        <tr><td>⏳</td><td>等待数据中</td></tr>
-        <tr><td>📊</td><td>数据统计/进度</td></tr>
-        <tr><td>📥</td><td>首屏数据捕获</td></tr>
-        <tr><td>✅</td><td>操作成功</td></tr>
-        <tr><td>🎉</td><td>任务完成</td></tr>
-        <tr><td>⚠️</td><td>警告（如「标签页不在前台」）</td></tr>
-        <tr><td>❌</td><td>错误</td></tr>
-        </tbody>
-    </table>
-
-    <h3 id="72-任务恢复">7.2 任务恢复</h3>
-    <p>当你关闭侧边栏或浏览器后，下次打开时系统会检测未完成的任务：</p>
-    <div class="ui-console" style="background: #f6f8fa; color: #24292e; border: 1px solid #d0d7de;">
-        🔄 检测到未完成的任务
-        红人挖掘 - Instagram pubity (4/6)
-
-        [继续任务] [放弃]
-    </div>
-    <ul>
-        <li>点击 <strong>「继续任务」</strong> 从上次断点继续采集</li>
-        <li>点击 <strong>「放弃」</strong> 清除未完成任务</li>
-    </ul>
-    <blockquote><p>💡 任务恢复功能支持「竞品红人挖掘」和「相似红人推荐」两个需要批量处理的功能。单次分析（如红人数据分析）不支持恢复。</p></blockquote>
-
-    <h3 id="73-数据导出">7.3 数据导出</h3>
-    <p>每个功能完成后，对应的「📥 导出」按钮会变为可用状态：</p>
-    <ol>
-        <li>点击 <strong>「📥 导出红人列表」</strong> / <strong>「📄 导出分析报告」</strong> / <strong>「📥 导出结果」</strong></li>
-        <li>浏览器自动下载 Excel 文件</li>
-        <li>文件名格式：<code>{功能类型}_{时间戳}.xlsx</code></li>
-    </ol>
-    <blockquote><p>⚠️ <strong>注意</strong>：导出按钮在采集完成前为灰色不可点击状态。</p></blockquote>
-
-    <hr>
-
-    <!-- ================================================================ -->
-    <h2 id="八常见问题-faq">八、常见问题 FAQ</h2>
-
-    <h3 id="q1">Q1: 采集时提示「标签页不在前台」怎么办？</h3>
-    <p><strong>A</strong>: 请将 Instagram/YouTube 页面标签页保持在前台。Chrome 扩展在后台标签页中无法正常触发页面滚动和数据加载。</p>
-
-    <h3 id="q2">Q2: Instagram 采集一直显示「已采集 0 条」怎么办？</h3>
-    <p><strong>A</strong>: 这通常是过滤条件过严导致的。尝试：</p>
-    <ol>
-        <li>将「最小评论数」和「最小点赞数」都设为 <code>0</code></li>
-        <li>如果仍然为 0，可能是该红人确实没有公开帖子（私密账号）或全是图片（设置了「仅视频」过滤）</li>
-    </ol>
-
-    <h3 id="q3">Q3: YouTube 评论数显示为「0」或一直在加载？</h3>
-    <p><strong>A</strong>: YouTube 评论需要滚动触发懒加载。请确保：</p>
-    <ol>
-        <li>视频详情页在前台</li>
-        <li>开启了「深度采集」</li>
-        <li>网络状况良好</li>
-    </ol>
-
-    <h3 id="q4">Q4: 如何停止正在运行的任务？</h3>
-    <p><strong>A</strong>: 点击对应功能的 <strong>「⏹ 停止」</strong> 按钮。已采集的数据会保留，可以继续导出。</p>
-
-    <h3 id="q5">Q5: 刷新页面后之前的数据还在吗？</h3>
-    <p><strong>A</strong>: 已完成并导出的数据已下载到本地。正在进行的任务会保存进度，下次打开侧边栏时可以恢复。</p>
-
-    <h3 id="q6">Q6: Instagram 采集需要登录吗？</h3>
-    <p><strong>A</strong>: 需要。你必须在 Chrome 中登录 Instagram 账号才能正常采集。未登录状态下 Instagram 会限制访问红人主页。</p>
-
-    <h3 id="q8">Q8: 采集速度慢怎么办？</h3>
-    <p><strong>A</strong>: 采集速度受以下因素影响：</p>
-    <ul>
-        <li><strong>网络延迟</strong>：Instagram/YouTube 服务器响应速度</li>
-        <li><strong>反爬检测</strong>：系统内置了随机延迟，模拟人工操作，防止被限制</li>
-        <li><strong>数据量</strong>：阈值越大，采集时间越长</li>
-        <li><strong>建议</strong>：保持页面在前台，避免系统休眠</li>
-    </ul>
-
-    <h3 id="q9">Q9: 数据安全吗？</h3>
-    <p><strong>A</strong>: 所有采集数据仅保存在你的本地浏览器中，不会上传到任何服务器。扩展遵循 Chrome 扩展隐私政策。</p>
-
-    <hr>
-
-    <!-- ================================================================ -->
-    <h2 id="附录功能对照表">附录：功能对照表</h2>
-    <table>
-        <thead><tr><th>平台</th><th>功能</th><th>输入</th><th>输出</th></tr></thead>
-        <tbody>
-        <tr><td>Instagram</td><td>竞品红人挖掘</td><td>竞品主页 URL</td><td>红人列表（含帖子信息）</td></tr>
-        <tr><td>Instagram</td><td>红人数据分析</td><td>红人主页 URL</td><td>深度画像报告</td></tr>
-        <tr><td>Instagram</td><td>相似红人推荐</td><td>标杆红人 URL</td><td>推荐红人列表</td></tr>
-        <tr><td>Instagram</td><td>Hashtag 红人挖掘</td><td>Hashtag 关键词</td><td>红人列表（含帖子信息）</td></tr>
-        <tr><td>YouTube</td><td>红人自动化挖掘</td><td>搜索关键词</td><td>视频/红人列表</td></tr>
-        <tr><td>YouTube</td><td>红人数据分析</td><td>频道 URL</td><td>待开发</td></tr>
-        <tr><td>YouTube</td><td>相似红人推荐</td><td>标杆红人 URL</td><td>待开发</td></tr>
-        </tbody>
-    </table>
-
-    <hr>
-    <blockquote><p>📧 <strong>遇到问题？</strong> 微信联系：pathofnow</p></blockquote>
-
-</main>
+    <div class="sidebar-foot">插件版本 v2.2.2 ｜ 有问题加微信 <a href="https://pathofnow.cn/contact.html" target="_blank" rel="noopener">pathofnow</a></div>
+  </nav>
+
+  <main class="main">
+    <header class="hero">
+      <h1>KolFinder 红人挖掘助手 · 操作手册</h1>
+      <p>版本 v2.2.2 ｜ 支持 Instagram / YouTube / TikTok 三大平台挖掘 + KOL 建联邮件群发</p>
+      <div class="hero-badges">
+        <span class="badge hot">v2.2.2</span>
+        <span class="badge">📷 Instagram</span>
+        <span class="badge">▶ YouTube</span>
+        <span class="badge">🎵 TikTok</span>
+        <span class="badge">✉️ KOL 建联</span>
+      </div>
+    </header>
+    <article class="sheet">
+<div class="callout tip"><p>版本 v2.2.2 ｜ 支持 Instagram / YouTube / TikTok 三大平台挖掘 + KOL 建联邮件群发</p><p>本手册是插件内「教程」按钮打开的唯一官方说明书，内容与当前代码逐项核对过。</p></div>
+<hr>
+<h2 id="一-产品概述">一、产品概述</h2>
+<h3 id="1-1-KolFinder-是什么">1.1 KolFinder 是什么</h3>
+<p>KolFinder 是一款运行在 Chrome 浏览器侧边栏里的<strong>红人（KOL）挖掘与建联工具</strong>。它不依赖任何第三方数据平台，而是以你本人的 Chrome 身份直接访问 Instagram / YouTube / TikTok 的公开页面，把页面上的红人数据取回来、按你设定的条件筛选、再导出成一份排好版的 Excel。</p>
+<p>因此它的产出质量取决于两件事：<strong>你填写的输入是否精准</strong>，以及<strong>你的筛选条件是否合理</strong>。</p>
+<h3 id="1-2-核心能力">1.2 核心能力</h3>
+<div class="table-wrap"><table style="min-width:510px"><thead><tr><th>能力</th><th>图标</th><th>说明</th></tr></thead><tbody><tr><td>红人自动化挖掘</td><td>🔍</td><td>给关键词、话题、竞品账号，批量找出符合条件的红人</td></tr><tr><td>相似红人推荐</td><td>🧬</td><td>给一个对标红人，反查平台推荐算法里的同类账号</td></tr><tr><td>条件筛选与去重</td><td>🎚️</td><td>粉丝区间、地区、互动率、评论点赞门槛，支持上传名单去重</td></tr><tr><td>Excel 结果导出</td><td>📥</td><td>任务完成自动导出，表头冻结、自动筛选、链接可点</td></tr><tr><td>KOL 建联</td><td>✉️</td><td>用你自己的 Gmail 账号，按模板批量发首封建联邮件</td></tr></tbody></table></div>
+<h3 id="1-3-平台与功能一览">1.3 平台与功能一览</h3>
+<div class="table-wrap"><table style="min-width:510px"><thead><tr><th>平台</th><th>功能 Tab</th><th>一句话用途</th></tr></thead><tbody><tr><td>Instagram</td><td>相似红人推荐</td><td>从一个对标账号裂变出同类红人</td></tr><tr><td>Instagram</td><td>竞品红人挖掘</td><td>挖出「竞品合作过」的红人</td></tr><tr><td>Instagram</td><td>话题红人挖掘</td><td>按话题关键词批量找发帖红人</td></tr><tr><td>YouTube</td><td>红人自动化挖掘</td><td>按关键词或竟对品牌名搜视频，反查视频背后的频道</td></tr><tr><td>YouTube</td><td>相似红人推荐</td><td>从标杆频道的热门视频取「相关内容」推荐频道</td></tr><tr><td>TikTok</td><td>红人自动化挖掘</td><td>5 种挖掘方式（@账户 / #话题 / 关键词 / 搜索红人 / 转发）</td></tr><tr><td>TikTok</td><td>相似红人推荐</td><td>从一个对标账号裂变同类账号（套娃补量）</td></tr><tr><td>KOL 建联</td><td>邮件群发引擎 / 发送模板配置</td><td>批量发送首封建联邮件，见第十一章</td></tr></tbody></table></div>
+<div class="callout tip"><p>💡 提示：「红人数据分析」Tab 在当前版本已暂时下线，功能与数据仍在，后续版本会重新开放。</p></div>
+<h3 id="1-4-使用前提-三个-缺一不可">1.4 使用前提（三个，缺一不可）</h3>
+<ol><li><strong>Chrome 浏览器</strong>：需支持扩展侧边栏（Chrome 114 及以上），且已安装本扩展。</li><li><strong>插件账号已登录</strong>：登录后会自动进入试用期，无需授权码；所有挖掘任务启动前都会做一次服务端授权校验，未登录 / 试用到期 / 会员过期都会被直接拦下（见 5.3）。</li><li><strong>目标网站在同一个 Chrome 里处于登录态</strong>：插件是用你的浏览器身份去访问 Instagram / YouTube / TikTok 的，账号未登录或权限受限会直接导致取不到数据（见第四章 Q4、Q5）。</li></ol>
+<h3 id="1-5-数据与隐私边界">1.5 数据与隐私边界</h3>
+<ul><li>采集结果只存在你的浏览器内存与本地存储中，<strong>不会上传到服务器</strong>；导出为本地 Excel 文件。</li><li>与服务器通信的内容仅限：账号登录与授权校验、插件页面采集规则、公告。</li><li>登录凭证（Google Token、授权信息）在本机以 AES-GCM 加密后存储；「退出登录」只清除本机凭证，不影响你的 Google 账号本身。</li><li>邮件建联使用你自己的 Gmail 授权，邮件从你自己的邮箱发出，模板只保存在本地。</li></ul>
+<hr>
+<h2 id="二-快速上手-4-步">二、快速上手（4 步）</h2>
+<ol><li><strong>打开侧边栏</strong> —— 点击浏览器工具栏的 KolFinder 图标（建议先固定到工具栏），侧边栏会自动展开。</li><li><strong>登录</strong> —— 点右上角「登录」，在弹出的 Google 授权窗里确认；成功后按钮变成头像，鼠标覆盖头像位置会显示「账户信息和授权信息，eg:已授权 · 到期 …」。</li><li><strong>选平台与功能</strong> —— 头部「⇄」下拉切换 Instagram / YouTube / TikTok，下方功能 Tab 选择要用的挖掘方式。</li><li><strong>填输入 → 设条件 → 开始</strong> —— 按提示填写链接或关键词，适当收紧筛选条件，点「开始挖掘 / 开始推荐」，等状态栏进度条走完，Excel 会自动下载。</li></ol>
+<div class="callout ok"><p>✅ 登录后即可直接试用，不需要授权码。试用到期后再点右侧快捷栏「购买」→「核销」激活会员，见 5.4、5.5。</p></div>
+<div class="callout warn"><p>⚠️ 注意：任务运行期间<strong>不要关闭侧边栏窗口</strong>，也不要关掉插件自动打开的工作标签页。想干别的，可以点浏览器右上角把当前窗口「拆出」为新窗口再操作。</p></div>
+<hr>
+<h2 id="三-最佳实践">三、最佳实践</h2>
+<h3 id="3-1-一条完整的红人开发链路">3.1 一条完整的红人开发链路</h3>
+<ol><li><strong>找种子</strong>：用 [竞品红人挖掘」或 [话题红人挖掘」或「红人自动化挖掘」从对手和品类里拉出第一批红人（50～100 个足够）。</li><li><strong>裂变</strong>：把其中最贴的几个种子丢进「相似红人推荐」，让平台算法帮你扩池；每跑一批就把结果上传为下一批的「去重清单」。</li><li><strong>精筛</strong>：先用宽松条件跑量，再按导出表里的平均互动率、账户所在地、邮箱有无做二次筛选。</li><li><strong>建联</strong>：筛出可联系名单后，用「建联」按模板发首封邮件，导出发送结果，跟进成功与失败的收件人。</li></ol>
+<h3 id="3-2-六条实操建议">3.2 六条实操建议</h3>
+<ul><li><strong>条件先松后紧</strong>：一次到位的严格条件最容易跑出 0 条。先跑通，再收紧重跑。</li><li><strong>数量别贪大</strong>：单次 50～80 是性价比最高的区间，更大数量意味着更长耗时和更高风控概率。</li><li><strong>善用去重清单</strong>：这是把多次小任务拼成一张大名单的正确方式，比一次跑 500 个安全。</li><li><strong>关键词用本地语言</strong>：目标市场是巴西就用葡语词，是德国就用德语词，命中率差别很大。</li><li><strong>盯着日志看</strong>：日志里的中文提示就是插件在跟你说话，尤其 <code>⚠️</code> 和 <code>❌</code> 开头的行。</li><li><strong>跑完就导出</strong>：结果只在内存里，关掉侧边栏就得重跑。</li></ul>
+<h3 id="3-3-遇到问题怎么办">3.3 遇到问题怎么办</h3>
+<ol><li>先翻第四章 FAQ，绝大多数问题都在里面。</li><li>再看「📋 实时运行日志」，把 <code>❌</code> 那几行（连同你填写的条件）截图。</li><li>加微信 <strong>pathofnow</strong> 发给我，日志比描述有用得多；也可点快捷栏「联系」打开联系页。</li><li>觉得功能逻辑没问题但数据突然不对，可立即微信找我，我立刻响应和修复bug</li></ol>
+<hr>
+<h2 id="四-常见问题-请先看这一章">四、常见问题（请先看这一章）</h2>
+<p>这一章按实际反馈频率排序，前四条基本覆盖了「任务启动不了 / 跑不出数据 / 拿不到文件」的全部常见原因。</p>
+<h3 id="Q1-登录失败">Q1 登录失败</h3>
+<p>点「登录」后弹出红色失败提示，只有两种原因，对照提示原文就能定位：</p>
+<p><strong>原因一：连不上插件自己的服务（梯子开了「全局模式」）</strong></p>
+<div class="callout danger"><p>❌ 登录失败: 无法连接服务 <a href="https://pathofnow.cn" target="_blank" rel="noopener">https://pathofnow.cn</a>，可能原因：梯子的代理模式为「全局模式」导致国内域名被代理拦截，请切换为「智能模式或者绕过大陆」让国内域名走本地网络(推荐)，请加微信 pathofnow,会立即响应你的问题</p></div>
+<p>本插件的后端服务部署在境内域名上，全局代理会把国内域名一起代理掉，请求因此被拦截。解决：</p>
+<ol><li>把代理客户端从「全局模式」改为 <strong>「智能模式 / PAC / 绕过大陆」</strong>，让 <code>pathofnow.cn</code> 这类国内域名直连。</li><li>改完点快捷栏「刷新」（刷新授权）重试；或直接关掉侧边栏再打开。</li></ol>
+<p><strong>原因二：Google 授权这一步没走通</strong></p>
+<div class="callout danger"><p>❌ 登录失败: Google 登录失败,请确保网络正常,并重试,如果问题持续,请联系客服</p></div>
+<p>登录要经过 Google 账号，这一段走的是境外网络。常见触发点：</p>
+<ol><li><strong>代理到 Google 不通或太慢</strong>：先在浏览器里直接打开 <code>https://accounts.google.com</code>，能打开再回插件重试。</li><li><strong>授权窗被拦截或中途关掉</strong>：重新点「登录」，在 Google 账号窗里选好账号并点「允许」，中途不要关窗。</li><li><strong>反复重试仍报同一句</strong>：把这条提示截图加微信 <strong>pathofnow</strong> 反馈，我这边查服务端。</li></ol>
+<div class="callout tip"><p>💡 提示：登录走 Google，采集目标站走 Instagram / YouTube / TikTok，<strong>这三者都需要代理能正常访问</strong>；而插件自己的服务需要<strong>不走代理</strong>。所以「智能模式」是唯一能同时满足的配置。</p></div>
+<h3 id="Q2-登录成功-但任务一点开始就失败-提示未授权">Q2 登录成功，但任务一点开始就失败，提示未授权</h3>
+<p>这是<strong>授权门禁</strong>在拦你，不是网络问题。四条对应四种状态，日志文案如下：</p>
+<div class="table-wrap"><table style="min-width:510px"><thead><tr><th>日志/提示原文</th><th>含义</th><th>怎么办</th></tr></thead><tbody><tr><td>未登录或登录已过期，请先点击右上角登录按钮进行授权</td><td>没有有效登录态</td><td>点头部「登录」重新授权</td></tr><tr><td>账户未完成授权激活，请先完成授权流程</td><td>已登录但试用已用完 / 未核销授权码</td><td>点快捷栏「购买」拿到授权码后「核销」，见 5.4、5.5</td></tr><tr><td>会员已过期（到期时间 …），请续费后再使用</td><td>授权到期</td><td>点快捷栏「购买」续费后「核销」</td></tr><tr><td>业务 token 已过期，请重新登录</td><td>登录凭证过期</td><td>点快捷栏「刷新」，无效再重新登录</td></tr></tbody></table></div>
+<div class="callout tip"><p>💡 提示：核销成功后插件会自动重登一次，授权状态会立刻刷新，无需手动重启。</p></div>
+<h3 id="Q3-Instagram-相似红人推荐-跑完是-0-条">Q3 Instagram「相似红人推荐」跑完是 0 条</h3>
+<p>九成是<strong>账号权限问题</strong>，不是插件问题。相似推荐的数据来自 Instagram 自己的推荐接口，而这个接口对账号有条件要求。</p>
+<p><strong>自查方法（30 秒）：</strong></p>
+<ol><li>在同一个 Chrome 里打开任意一个 Instagram 红人主页。</li><li>找到主页上的<strong>「联系人 / 类似账号」图标并点击</strong>。</li><li>能弹出「相似红人推荐」列表 → 联系人你的账号具备权限，插件可以正常取数。</li><li><strong>点了没弹框、或弹框里没有推荐列表 → 你的 Instagram 账号不具备该权限。</strong></li></ol>
+<p><strong>没有权限时的三条出路：</strong></p>
+<ul><li><strong>重新注册 Instagram 账号</strong>：同一个gmail邮箱可以重复注册，注册后通常具备该功能，这是最省事的办法。</li><li><strong>购买已具备权限的账号</strong>：谷歌搜索「<strong>账户鸭</strong>」购买 Instagram 账号，大约 <strong>1 元人民币</strong>一个，成本很低。</li><li><strong>改用不依赖该接口的功能</strong>：Instagram 的「竞品红人挖掘」「话题红人挖掘」都不走这个弹窗接口，可以立即使用。</li></ul>
+<p>补充两点：</p>
+<ul><li>若目标红人本人<strong>关闭了主页推荐功能</strong>，该红人身上也取不到推荐数据；插件会自动改用兜底推荐接口，但兜底接口同样要求浏览器已登录 Instagram。</li><li>该功能还会「套娃补量」：合格数不够目标时，会自动以已合格的红人为种子继续找相似，所以数量目标填得过高只会更慢，不会更准。</li></ul>
+<h3 id="Q4-任务跑完了-但没有-Excel-文件下载">Q4 任务跑完了，但没有 Excel 文件下载</h3>
+<p><strong>先看侧边栏下方的「📋 实时运行日志」，日志会明确告诉你是哪一种：</strong></p>
+<div class="table-wrap"><table style="min-width:510px"><thead><tr><th>日志原文</th><th>真实原因</th><th>处理</th></tr></thead><tbody><tr><td>🎉 完成！共 N 条合格数据。 / ✅ Excel导出成功！文件名：xxx.xlsx（N 条数据）</td><td>已经导出成功</td><td>看下一条</td></tr><tr><td>😢 已处理 N 个候选，但均未通过筛选条件（请放宽筛选条件后重试）</td><td><strong>筛选太严，一条都没合格</strong>，所以不导出</td><td>放宽粉丝区间 / 互动率 / 地区后重跑</td></tr><tr><td>⚠️ 暂无合格数据可导出（所有条目均被筛选条件过滤或采集失败）</td><td>同上，或采集全部失败</td><td>点「📥导出红人」也导不出，需要先放宽条件</td></tr><tr><td>⏹ 收到停止请求 / 🛑 正在停止...</td><td>手动中断，未走完导出</td><td>点「📥导出红人」手动导一次</td></tr></tbody></table></div>
+<p><strong>如果日志显示「✅ Excel导出成功」但你没看到文件：</strong></p>
+<div class="callout tip"><p>💡 提示：请在浏览器下载目录查看。若未看到文件，请点击浏览器右上角下载图标确认，或检查安全软件是否拦截了下载。</p></div>
+<p><strong>如果日志里出现 ❌ 开头的行</strong>：插件会自动在该行下方补一行 <code>💬 有问题可以微信联系 pathofnow,会及时响应您的问题</code>。把这段日志截图（连同你填的条件）发给我，比描述现象快得多。</p>
+<h3 id="Q5-采集速度很慢-或者中途卡住">Q5 采集速度很慢，或者中途卡住</h3>
+<p>这是<strong>故意的</strong>。插件在每条数据之间都会随机等待、每处理若干条额外冷却，用来降低被平台风控的概率。</p>
+<ul><li>目标数量越大耗时越长，界面上的「值越大,相应采集时间会增加」不是套话。</li><li>冷却等待时日志会显示 <code>⏳ 防限流冷却等待 Xms（已处理N条）(合格 a/b)</code>，属于正常现象，不要停。</li><li>后台工作标签页会被插件自动切到前台，因为页面不可见时浏览器会暂停渲染，数据取不到。<strong>不要手动切走或最小化那个标签页。</strong></li><li>若日志提示标签页被浏览器丢弃：请在 <strong>Chrome 设置 → 性能 → 内存节省程序</strong> 里关闭该功能后重跑，否则长时间任务会被系统回收。</li></ul>
+<h3 id="Q6-中途关掉侧边栏-数据会丢吗">Q6 中途关掉侧边栏，数据会丢吗</h3>
+<ul><li><strong>任务没跑完</strong>：进度会存本地，重新打开侧边栏会弹出「🔄 检测到未完成的任务」，可选「继续任务」或「放弃」，已采集的部分不丢。</li><li><strong>任务已跑完</strong>：结果只在内存里，重开侧边栏后需要重新跑一次任务才能再导出。所以<strong>跑完请及时点导出</strong>。</li><li>邮件建联任务同样支持断点续发，重开后会提示从第几封继续。</li></ul>
+<h3 id="Q7-导出的-Excel-里为什么没有-不达标-的那些行">Q7 导出的 Excel 里为什么没有「不达标」的那些行</h3>
+<p>导出层会按采集状态自动剔除：<code>粉丝数不达标</code>、<code>地区不达标</code>、<code>互动率不达标</code>、<code>重复用户</code>、<code>采集失败</code>、<code>待采集</code> 等一律不写入文件，日志会给出对账数字：</p>
+<div class="callout tip"><p>📤 开始导出 Excel（共 N 条数据）...</p><p>└─ 📋 已过滤 K 条不达标数据，实际导出 M 条</p></div>
+<p>这是设计行为，方便你拿到文件即可直接用，不需要再手动删行。</p>
+<h3 id="Q8-换了电脑-重装浏览器-模板和授权还在吗">Q8 换了电脑 / 重装浏览器，模板和授权还在吗</h3>
+<ul><li>授权与登录凭证绑定 Google 账号，换机器重新登录 + 「刷新授权」即可恢复。</li><li>邮件模板、采集结果、任务进度存在<strong>本机浏览器存储</strong>里，不跨设备同步，换机需重新配置。</li></ul>
+<h3 id="Q9-采集规则是什么-为什么要-刷新规则">Q9 采集规则是什么，为什么要「刷新规则」</h3>
+<p>插件的所有页面定位方式、等待时长、接口路径都存放在服务端，<strong>每天首次使用时自动向服务器取一次</strong>，取不到就直接终止任务（不会用旧规则凑合跑，避免跑出脏数据）。</p>
+<ul><li>若某天界面突然采集失败、日志提示「采集规则不完整，请重新登录或联系客服」，通常是平台改版后服务端刚更新了规则：点快捷栏「<strong>规则</strong>」→ 选择对应功能 → 「刷新」，即可立刻拿到新规则，无需更新插件。</li><li>「刷新分析规则」弹窗里的 8 个选项与功能一一对应，见 7.6。</li></ul>
+<h3 id="Q10-我可以同时跑几个任务">Q10 我可以同时跑几个任务</h3>
+<p>不建议。每个任务都会占用一个工作标签页并依赖当前登录会话，并行容易互相抢页面、触发风控。要批量跑，请串行执行，或者用「去重清单」把前一批的结果上传，下一批自动跳过。</p>
+<hr>
+<h2 id="五-登录与授权">五、登录与授权</h2>
+<h3 id="5-1-登录-头部-登录-按钮">5.1 登录（头部「登录」按钮）</h3>
+<ol><li>点头部右侧「登录」，按钮进入「登录中」状态并短暂禁用。</li><li>Chrome 弹出 Google 授权窗口，用你的 Gmail 账号登录并同意授权。</li><li>插件用拿到的凭证向后端换取业务登录态，成功后：<ul><li>日志：<code>🔐 正在登录 Google 账户...</code> → <code>✅ 登录成功: 你的邮箱</code></li><li>登录按钮变成<strong>头像</strong>（显示名字首字母），头部授权位置显示授权状态。</li></ul></li></ol>
+<p>失败时的两种区别，值得知道：</p>
+<div class="table-wrap"><table style="min-width:510px"><thead><tr><th>情况</th><th>现象</th><th>说明</th></tr></thead><tbody><tr><td>Google 授权就失败</td><td>日志 <code>❌ 登录失败: …</code> + 弹窗提示</td><td>多为网络/代理问题，见 Q1</td></tr><tr><td>Google 成功、后端授权失败</td><td>日志 <code>❌ Google 登录成功，但获取授权信息失败: …</code></td><td>界面<strong>不会</strong>变成登录态，避免你误以为已登录</td></tr></tbody></table></div>
+<div class="callout tip"><p>💡 提示：下次打开侧边栏时插件会<strong>静默恢复登录</strong>（不弹窗、不打扰）。恢复失败也不会提示，此时点「刷新」或重新登录即可。</p></div>
+<h3 id="5-2-头像菜单-鼠标悬停即展开-也可点击">5.2 头像菜单（鼠标悬停即展开，也可点击）</h3>
+<p>现在只剩三块内容，其余功能全部外移到了右侧快捷栏：</p>
+<div class="table-wrap"><table style="min-width:340px"><thead><tr><th>区域</th><th>内容</th></tr></thead><tbody><tr><td>用户信息</td><td>头像大图、名字、邮箱、授权徽章（如 <code>已授权 到期: 2027-08-24</code>）</td></tr><tr><td>🎨 主题风格</td><td><code>粉红</code>（默认）/ <code>经典红</code>，即时生效并记住</td></tr><tr><td>退出登录</td><td>清除本机登录凭证，日志 <code>👋 已退出登录</code>；<strong>不会</strong>退出你的 Google 账号，也不影响采集结果与模板</td></tr></tbody></table></div>
+<h3 id="5-3-授权状态的四种说法">5.3 授权状态的四种说法</h3>
+<p>插件用同一套判定，在三处显示：头像菜单的徽章、头部授权胶囊、任务启动时的门禁。</p>
+<div class="table-wrap"><table style="min-width:680px"><thead><tr><th>状态</th><th>徽章文案</th><th>头部胶囊文案</th><th>能否跑任务</th></tr></thead><tbody><tr><td>未登录</td><td>未授权</td><td>未授权 · 登录后可用</td><td>❌</td></tr><tr><td>已登录但未激活（试用已用完 / 未核销）</td><td>未授权 / 未激活</td><td>未授权 · 需核销授权码</td><td>❌</td></tr><tr><td>已授权（有效期内）</td><td>已授权 到期: 2027-08-24</td><td>已授权 · 到期 2027-08-24</td><td>✅</td></tr><tr><td>已过期</td><td>已过期 到期: 2026-01-01</td><td>已过期 · 到期 2026-01-01</td><td>❌ 需续费</td></tr></tbody></table></div>
+<div class="callout tip"><p>💡 提示：头部胶囊<strong>只在公告栏被关闭后</strong>出现在头部中间（公告还在时优先显示公告）。刷新授权、核销成功后，胶囊与徽章会同步更新。</p></div>
+<h3 id="5-4-购买授权码">5.4 购买授权码</h3>
+<p>点右侧快捷栏「<strong>购买</strong>」，会在新标签页打开购买页（默认<a href="https://afdian.com/a/Kolfinder" target="_blank" rel="noopener">爱发电购买页</a>，插件会向服务器取最新购买地址，取不到就用默认地址）。购买前不需要登录。</p>
+<h3 id="5-5-核销授权码">5.5 核销授权码</h3>
+<p>新用户登录后直接试用，<strong>这一步只在试用到期（或状态显示未激活）时才需要</strong>。</p>
+<ol><li>点右侧快捷栏「<strong>核销</strong>」→ 弹出「核销授权码」窗口（输入框自动聚焦）。</li><li>粘贴授权码 → 「确定」（按钮变为「核销中...」）。</li><li>成功：日志 <code>✅ 授权码核销成功</code>，弹窗关闭，插件自动刷新一次授权，状态立刻变绿。</li><li>失败：弹窗内直接显示服务端返回的原因，日志 <code>❌ 授权码核销失败: …</code>。</li></ol>
+<p>关闭弹窗的方式：<code>取消</code>、点遮罩、按 <code>Esc</code>。</p>
+<h3 id="5-6-刷新授权">5.6 刷新授权</h3>
+<p>点右侧快捷栏「<strong>刷新</strong>」：静默重新向后端取一次授权信息（<strong>不会弹 Google 窗口</strong>），日志：</p>
+<ul><li>成功：<code>🔄 正在刷新授权信息...</code> → <code>✅ 授权刷新成功: 你的邮箱</code> → <code>✅ 授权信息已刷新</code></li><li>失败：<code>⚠️ 授权刷新失败（静模式）: …</code>（保持原有状态，不会把你踢出登录）</li></ul>
+<p>续费后、或怀疑授权显示不对时用这一项。</p>
+<hr>
+<h2 id="六-右侧快捷栏">六、右侧快捷栏</h2>
+<p>右侧竖排是常驻快捷操作栏：<strong>未登录也全部可见</strong>。每格只显示图标 + 两个字，鼠标悬停会在左侧浮出完整名称。</p>
+<div class="table-wrap"><table style="min-width:1020px"><thead><tr><th>位置</th><th>图标</th><th>界面</th><th>全称</th><th>作用</th><th>需要登录</th></tr></thead><tbody><tr><td>1</td><td>📖</td><td>教程</td><td>使用教程 · 帮助文档</td><td>新标签打开本手册</td><td>否</td></tr><tr><td>2</td><td>🛒</td><td>购买</td><td>购买授权码</td><td>新标签打开购买页</td><td>否</td></tr><tr><td>3</td><td>🔑</td><td>核销</td><td>核销授权码</td><td>打开核销弹窗</td><td>是（否则提示「请先登录」）</td></tr><tr><td>4</td><td>✉️</td><td>建联</td><td>KOL建联 · 邮件群发</td><td>切到「KOL 建联」平台面板</td><td>打开面板不需要；发送需要</td></tr><tr><td>5</td><td>🔄</td><td>刷新</td><td>刷新授权</td><td>静默刷新授权信息</td><td>有会话时有效</td></tr><tr><td>6</td><td>⚙️</td><td>规则</td><td>刷新分析规则</td><td>打开规则刷新弹窗</td><td>是</td></tr><tr><td>7</td><td>💬</td><td>联系</td><td>联系我们</td><td>新标签打开 <code>contact.html</code></td><td>否</td></tr><tr><td>8</td><td>—</td><td>v2.2.2</td><td>—</td><td>当前插件版本号（常驻显示，不必再点开头像）</td><td>—</td></tr></tbody></table></div>
+<div class="callout tip"><p>💡 提示：「建联」是一个平台入口，点它等于切换到 KOL 建联面板；此时头部的平台下拉会显示邮件图标，属于正常表现。</p></div>
+<hr>
+<h2 id="七-界面总览与平台切换">七、界面总览与平台切换</h2>
+<h3 id="7-1-头部-从左到右">7.1 头部（从左到右）</h3>
+<div class="table-wrap"><table style="min-width:340px"><thead><tr><th>元素</th><th>说明</th></tr></thead><tbody><tr><td>⇄ 平台切换下拉</td><td>显示当前平台图标，点开后选 Instagram / YouTube / TikTok，当前项打勾</td></tr><tr><td>📢 公告栏</td><td>滚动显示服务端下发的公告，点 <code>✕</code> 关闭（关闭状态不保存，下次打开仍在）</td></tr><tr><td>授权状态胶囊</td><td>公告栏关闭后出现，显示授权状态与到期日（见 5.3）</td></tr><tr><td>登录 / 头像</td><td>见第五章</td></tr></tbody></table></div>
+<h3 id="7-2-功能-Tab">7.2 功能 Tab</h3>
+<p>每个平台下方是一排功能 Tab。Tab 数量多于三个时会自动排成两列，避免文字挤压。切换 Tab 只换表单，不会影响正在运行的任务。</p>
+<h3 id="7-3-表单区">7.3 表单区</h3>
+<p>各功能自己的输入框、筛选条件与按钮，详见第八至十章。带 <code>?</code> 的标签可点，会弹出该字段的解释气泡。</p>
+<h3 id="7-4-状态栏">7.4 状态栏</h3>
+<p>位于表单下方，显示当前进度。出现 <code>N/M</code> 形式时会自动渲染成<strong>进度条 + 百分比</strong>；多关键词任务还会带上下文前缀，例如 <code>[1/3] #fashion</code>。空闲时显示 <code>等待开始...</code>。</p>
+<h3 id="7-5-任务状态横幅">7.5 任务状态横幅</h3>
+<p>任务运行中出现，标准文案：</p>
+<div class="callout tip"><p>采集中 —— 保持本窗口活跃,可右上角新开窗口忙别的,稍后取结果</p></div>
+<h3 id="7-6-实时运行日志">7.6 📋 实时运行日志</h3>
+<p>排查问题的第一现场。每行带 <code>[时:分:秒]</code> 前缀，右侧「清空」可清屏。常用图标含义：</p>
+<div class="table-wrap"><table style="min-width:680px"><thead><tr><th>前缀</th><th>含义</th><th>前缀</th><th>含义</th></tr></thead><tbody><tr><td>🚀</td><td>任务启动</td><td>⏳</td><td>进行中 / 等待</td></tr><tr><td>✅</td><td>成功</td><td>📋</td><td>规则加载</td></tr><tr><td>❌</td><td>失败（会自动追加微信客服提示行）</td><td>🌐</td><td>页面跳转</td></tr><tr><td>⚠️</td><td>警告 / 空数据</td><td>🧬</td><td>套娃补量</td></tr><tr><td>⏹ / 🛑</td><td>停止</td><td>⏱</td><td>防限流冷却</td></tr><tr><td>📂</td><td>读取文件</td><td>📤 / 📥</td><td>导出</td></tr><tr><td>🔄</td><td>刷新 / 恢复任务</td><td>🗑</td><td>关闭工作标签页</td></tr><tr><td>🎉</td><td>任务完成</td><td>😢</td><td>无合格数据</td></tr></tbody></table></div>
+<h3 id="7-7-断点恢复弹窗">7.7 断点恢复弹窗</h3>
+<p>重新打开侧边栏时若检测到未完成任务，会弹出「🔄 检测到未完成的任务」，显示已采集条数与进度，按钮为「继续任务」/「放弃」。支持恢复的功能：Instagram 三个挖掘模块、YouTube 两个模块、TikTok 两个模块、邮件群发。</p>
+<h3 id="7-8-平台切换机制说明">7.8 平台切换机制说明</h3>
+<ul><li>切换平台只切换面板，<strong>不会</strong>中断正在跑的任务；但工作标签页仍会继续运行。</li><li>断点恢复时插件会自动切回任务所属的平台与功能 Tab，不需要你手动找。</li></ul>
+<hr>
+<h2 id="八-Instagram-功能详解">八、Instagram 功能详解</h2>
+<p>Instagram 面板有三个功能 Tab：<code>相似红人推荐</code>（默认）、<code>竞品红人挖掘</code>、<code>话题红人挖掘</code>。</p>
+<p>三者共用的规则：</p>
+<ul><li><strong>主页链接格式</strong>：必须是 <code>https://www.instagram.com/用户名</code>，不带 <code>?</code> 参数、不带帖子路径。填错时输入框标红并弹提示。</li><li><strong>粉丝数范围（红人）</strong>：多选，共 14 档，选「不限」会取消其他项：<code>不限</code>｜<code>0～1千</code>｜<code>1千～5千</code>｜<code>5千～1万</code>｜<code>1～3万</code>｜<code>3万～5万</code>｜<code>5万～20万</code>｜<code>20万～50万</code>｜<code>50万～100万</code>｜<code>100万～500万</code>｜<code>500万～1000万</code>｜<code>1000万～5000万</code>｜<code>5000万～1亿</code>｜<code>1亿以上</code></li><li><strong>地区（红人）</strong>：多选国家，默认「不限」。地区来自 Instagram 的「账户简介（About This Account）」弹框，若该弹框数据取不到，该红人会被记为「地区不达标（地区未知）」并被过滤。</li><li><strong>最小互动率</strong>：填<strong>小数</strong>不是百分数，例如 5% 要填 <code>0.05</code>。定义为 <code>(均赞＋均评)/均播</code>。填错会提示 <code>最小互动率必须为 0~1 之间的小数（如 0.11）</code>。</li><li><strong>是否去重</strong>：默认「不去重」。选「去重」需上传已采集清单（<code>.xlsx</code> / <code>.csv</code>，5MB 以内，需含「账户名称」列，也兼容 <code>账户 / 用户名 / username / account</code>），采集时自动跳过名单内红人。</li><li><strong>留空即不限</strong>：所有数字型条件留空或填 <code>0</code> 表示不过滤。</li></ul>
+<h3 id="8-1-相似红人推荐">8.1 相似红人推荐</h3>
+<p><strong>用途</strong>：给一个对标红人主页，取 Instagram 的「相似红人推荐」列表，逐个深度采集并按条件筛选。</p>
+<p><strong>输入项</strong></p>
+<div class="table-wrap"><table style="min-width:680px"><thead><tr><th>字段</th><th>格式与示例</th><th>默认 / 范围</th><th>说明</th></tr></thead><tbody><tr><td>对标红人主页链接</td><td><code>https://www.instagram.com/sportscenter</code></td><td>必填</td><td>只能填 1 个账号</td></tr><tr><td>采集红人数量</td><td><code>80</code></td><td>默认 80，5～100</td><td>值越大耗时越长；服务端可下调实际上限</td></tr><tr><td>粉丝数范围(红人)</td><td>多选</td><td>不限</td><td>见共用规则</td></tr><tr><td>地区(红人)</td><td>多选</td><td>不限</td><td>见共用规则</td></tr><tr><td>更多筛选条件</td><td>最小均赞数 / 最小均评数 / 最小互动率</td><td>不限</td><td>均播数区间在本功能当前版本不参与筛选</td></tr><tr><td>是否去重</td><td>不去重 / 去重</td><td>不去重</td><td>选「去重」会自动开启套娃补量</td></tr></tbody></table></div>
+<p><strong>运行流程</strong>：校验 → 会员认证 → 取服务端规则 → 创建后台工作标签页 → 注册数据采集准备 → 读相似推荐列表（0 号数据源，取不到自动切兜底推荐接口）→ 逐个红人访问主页与 Reels 首屏计算互动率 → 打开账户简介取地区 → 过滤 → 达到目标数或种子耗尽即结束 → 自动导出。</p>
+<p><strong>注意事项</strong></p>
+<ul><li>⚠️ 依赖你 Instagram 账号的「相似推荐」权限，请先按 <strong>Q3</strong> 自查。</li><li>开启去重后，若合格数不够，插件会以已合格红人为种子继续找相似（日志 <code>🧬 套娃爆破：开启</code>），耗时明显增加。</li><li>中途停止不会丢已采数据，可点「📥导出红人」手动导出。</li></ul>
+<p><strong>按钮</strong>：<code>🔍开始推荐</code> ｜ <code>⏹ 停止</code> ｜ <code>📥导出红人</code></p>
+<p><strong>导出</strong>：文件名 <code>&lt;对标账号&gt;_相似红人推荐.xlsx</code>，共 13 列：</p>
+<p><code>账户名称</code>｜<code>昵称</code>｜<code>用户主页链接</code>｜<code>粉丝数</code>｜<code>粉丝数k单位</code>｜<code>账户所在地</code>｜<code>邮箱</code>｜<code>分析视频数</code>｜<code>平均点赞数</code>｜<code>平均评论数</code>｜<code>平均播放数</code>｜<code>平均互动率</code>｜<code>用户简介</code></p>
+<h3 id="8-2-竞品红人挖掘">8.2 竞品红人挖掘</h3>
+<p><strong>用途</strong>：访问竞品账号的 <code>/tagged/</code>（被标记）页，挖出与竞品合作过、或被竞品标记过的红人。这是「抢对手供应商」最直接的功能。</p>
+<p><strong>输入项</strong></p>
+<div class="table-wrap"><table style="min-width:680px"><thead><tr><th>字段</th><th>格式与示例</th><th>默认 / 范围</th><th>说明</th></tr></thead><tbody><tr><td>竞品 Ins 主页链接</td><td><code>https://www.instagram.com/coutgo.official/</code></td><td>必填</td><td>报错文案中的「品牌方」即你填的这个竞品账号</td></tr><tr><td>采集红人数量</td><td><code>80</code></td><td>默认 80，步长 10</td><td>值越大耗时越长</td></tr><tr><td>最小评论数(帖子)</td><td><code>0</code></td><td>0 = 不过滤</td><td><strong>帖子级</strong>条件，用于剔掉僵尸合作帖</td></tr><tr><td>最小点赞数(帖子)</td><td><code>0</code></td><td>0 = 不过滤</td><td>帖子级</td></tr><tr><td>粉丝数范围 / 地区</td><td>多选</td><td>不限</td><td>见共用规则</td></tr><tr><td>更多筛选条件</td><td>均播数区间 / 最小均赞数 / 最小均评数 / 最小互动率</td><td>不限</td><td>红人级</td></tr><tr><td>是否去重</td><td>不去重 / 去重</td><td>不去重</td><td>需含「账户名称」列</td></tr></tbody></table></div>
+<p><strong>运行流程</strong>：认证与取规则 → <strong>在当前标签页</strong>跳转到 <code>{竞品}/tagged/</code> → 自动滚动采集帖子列表（日志会实时报「获取 N 条，过滤 K 条（置顶=…，评论不足=…）」）→ 另开后台标签逐个访问作者主页与 Reels 做深度采集 → 逐层过滤 → 合格数不足时回到 tagged 页继续增量滚动补量（连续 30 轮无新帖子则停）→ 自动导出。</p>
+<p><strong>注意事项</strong></p>
+<ul><li>⚠️ 本功能会<strong>占用你当前标签页</strong>跳转到 tagged 页，请勿在运行中手动改地址。</li><li>同一作者发布多条被标记的帖子，只有第一条计入合格，其余记为「重复用户」。</li><li>帖子内容列只保留前 200 字。</li><li>若竞品关闭了 tagged 页，会一条也采不到 —— 这是 Instagram 的隐私设置，不是插件故障。</li></ul>
+<p><strong>按钮</strong>：<code>🏷️开始挖掘</code> ｜ <code>⏹ 停止</code> ｜ <code>📥导出红人</code></p>
+<p><strong>导出</strong>：文件名 <code>&lt;竞品账号&gt;_Tagged红人列表.xlsx</code>，共 18 列：</p>
+<p><code>帖子链接</code>｜<code>媒体类型</code>｜<code>点赞数</code>｜<code>评论数</code>｜<code>帖子内容</code>｜<code>账户名称</code>｜<code>昵称</code>｜<code>用户主页链接</code>｜<code>粉丝数</code>｜<code>粉丝数k单位</code>｜<code>账户所在地</code>｜<code>邮箱</code>｜<code>分析视频数</code>｜<code>平均点赞数</code>｜<code>平均评论数</code>｜<code>平均播放数</code>｜<code>平均互动率</code>｜<code>用户简介</code></p>
+<h3 id="8-3-话题红人挖掘">8.3 话题红人挖掘</h3>
+<p><strong>用途</strong>：按话题关键词在 Instagram 搜索页找发帖红人，适合从零开始铺一个品类的红人池。</p>
+<p><strong>输入项</strong></p>
+<div class="table-wrap"><table style="min-width:680px"><thead><tr><th>字段</th><th>格式与示例</th><th>默认 / 范围</th><th>说明</th></tr></thead><tbody><tr><td>关键词</td><td><code>fashion beauty</code></td><td>必填，最多 8 个</td><td>空格分隔，不带 <code>#</code>；用目标国家本地语言更精准</td></tr><tr><td>采集红人数量</td><td><code>50</code></td><td>默认 50，步长 10</td><td>每个关键词各自的目标数</td></tr><tr><td>最小评论数 / 最小点赞数(帖子)</td><td><code>0</code></td><td>0 = 不过滤</td><td>帖子级</td></tr><tr><td>发布时间(帖子)</td><td>多选</td><td>不限</td><td>选项见下表后</td></tr><tr><td>粉丝数范围 / 地区</td><td>多选</td><td>不限</td><td>见共用规则</td></tr><tr><td>更多筛选条件</td><td>均播数区间 / 最小均赞数 / 最小均评数 / 最小互动率</td><td>不限</td><td>红人级</td></tr><tr><td>是否去重</td><td>不去重 / 去重</td><td>不去重</td><td>需含「账户名称」列</td></tr></tbody></table></div>
+<ul><li><strong>发布时间(帖子) 的 9 个选项</strong>：<code>最近1个月</code>｜<code>1～2个月前</code>｜<code>2～3个月前</code>｜<code>3～6个月前</code>｜<code>6个月～1年前</code>｜<code>1～2年前</code>｜<code>2～3年前</code>｜<code>3～4年前</code>｜<code>4年以上</code></li></ul>
+<div class="callout tip"><p>💡 提示：建议使用高流量、相关性强的关键词，并采用<strong>目标国家的本地语言</strong>。多个关键词会<strong>串行</strong>处理，<strong>每个关键词处理完自动导出一个 Excel</strong>。</p></div>
+<p><strong>运行流程</strong>：认证与取规则 → 逐个关键词打开话题搜索页 → 滚动采集帖子 → 对作者做深度采集（同竞品红人挖掘）→ 合格数不足时增量滚动补量（连续 30 轮无新作者则停）→ 该关键词完成后自动导出 → 全部完成后汇总日志 <code>📊 总计：N 个关键词，候选 X 个，合格 Y 个</code>。</p>
+<p><strong>注意事项</strong></p>
+<ul><li>状态栏会显示 <code>[2/5] #beauty</code> 这样的进度上下文。</li><li>8 个关键词是硬上限，超出会提示 <code>关键词数量不能超过 8 个</code>。</li><li>想覆盖更多词，请分多批跑，并把上一批导出结果作为「去重清单」上传。</li></ul>
+<p><strong>按钮</strong>：<code>#️⃣开始挖掘</code> ｜ <code>⏹ 停止</code> ｜ <code>📥导出红人</code>（导出的是<strong>当前/最后一个</strong>关键词的数据）</p>
+<p><strong>导出</strong>：文件名 <code>&lt;关键词&gt;_Hashtag红人列表.xlsx</code>，共 19 列：</p>
+<p><code>帖子链接</code>｜<code>媒体类型</code>｜<code>发布时间</code>｜<code>点赞数</code>｜<code>评论数</code>｜<code>帖子内容</code>｜<code>账户名称</code>｜<code>昵称</code>｜<code>粉丝数</code>｜<code>粉丝数k单位</code>｜<code>账户所在地</code>｜<code>用户主页链接</code>｜<code>邮箱</code>｜<code>分析视频数</code>｜<code>平均点赞数</code>｜<code>平均评论数</code>｜<code>平均播放数</code>｜<code>平均互动率</code>｜<code>用户简介</code></p>
+<hr>
+<h2 id="九-YouTube-功能详解">九、YouTube 功能详解</h2>
+<p>YouTube 面板有两个功能 Tab：<code>红人自动化挖掘</code>、<code>相似红人推荐</code>。</p>
+<p>共用规则：粉丝档位叫「<strong>订阅者数范围(频道)</strong>」，档位与 Instagram 相同；「<strong>地区(频道)</strong>」为约 63 个国家多选；均播数区间填<strong>次数</strong>，留空为不限。</p>
+<h3 id="9-1-红人自动化挖掘">9.1 红人自动化挖掘</h3>
+<p><strong>用途</strong>：按关键词搜视频，反查视频背后的频道，再访问频道 <code>/about</code> 与 <code>/videos</code> 取订阅者数、国家、平均播放数等，筛出可合作频道。</p>
+<p><strong>输入项</strong></p>
+<div class="table-wrap"><table style="min-width:680px"><thead><tr><th>字段</th><th>格式与示例</th><th>默认 / 范围</th><th>说明</th></tr></thead><tbody><tr><td>关键词或竞对品牌名(本地语言更准)</td><td><code>smart home</code></td><td>必填</td><td>单个关键词，建议用目标国家本地语言</td></tr><tr><td>时长</td><td>下拉</td><td>不限</td><td><code>不限 / 3 分钟以下 / 3 - 20 分钟 / 20 分钟以上</code></td></tr><tr><td>上传日期</td><td>下拉</td><td>不限</td><td><code>不限 / 今天 / 本周 / 本月 / 今年</code></td></tr><tr><td>优先顺序</td><td>下拉</td><td>相关程度</td><td><code>相关程度 / 上传日期 / 热门程度</code></td></tr><tr><td>红人挖掘数量</td><td><code>30</code></td><td>默认 30，最小 1</td><td>值越大耗时越长</td></tr><tr><td>订阅者数范围(频道)</td><td>多选</td><td>不限</td><td>14 档</td></tr><tr><td>地区(频道)</td><td>多选</td><td>不限</td><td>约 63 国</td></tr><tr><td>均播数区间(频道)</td><td>最小值 / 最大值</td><td>不限</td><td>需访问频道 /videos 计算，会拉长耗时</td></tr><tr><td>是否去重</td><td>不去重 / 去重</td><td>不去重</td><td>需含「<strong>频道名称</strong>」列，兼容 <code>频道 / channel name / channelname / channel</code></td></tr></tbody></table></div>
+<div class="callout tip"><p>💡 提示：时长、上传日期、优先顺序是通过 YouTube 搜索页自带的筛选器实现的，属于「搜索前置过滤」；订阅者数、地区、均播数是「采回后过滤」。</p></div>
+<p><strong>运行流程</strong>：认证与取规则 → 打开搜索页并应用筛选 → 前台标签滚动收集视频卡片（同一频道只处理第一条）→ 后台标签逐个访问频道 <code>/about</code>（及 <code>/videos</code>）→ 按条件过滤 → 达到目标数或轮次耗尽即结束 → 自动导出。</p>
+<p><strong>注意事项</strong></p>
+<ul><li>⚠️ 前台搜索标签页会被插件强制拉回搜索结果页，请不要手动改地址或关窗。</li><li>本功能当前<strong>不采集视频的点赞数与评论数</strong>（深度采集入口未开放），需要视频级互动数据请用 TikTok 或 Instagram 的相关功能。</li><li>停止后已采数据仍在，可点「📥导出红人」导出。</li><li>若日志出现「标签页被丢弃」提示，请关闭 Chrome 的「内存节省程序」后重跑。</li></ul>
+<p><strong>按钮</strong>：<code>▶ 开始挖掘</code> ｜ <code>⏹ 停止</code> ｜ <code>📥导出红人</code></p>
+<p><strong>导出</strong>：文件名 <code>&lt;关键词&gt;_采集结果.xlsx</code>，共 18 列：</p>
+<p><code>视频名称</code>｜<code>视频链接</code>｜<code>观看次数</code>｜<code>发布时间</code>｜<code>频道名称</code>｜<code>频道ID</code>｜<code>邮箱</code>｜<code>频道链接</code>｜<code>国家</code>｜<code>订阅者数</code>｜<code>总视频数</code>｜<code>总观看数</code>｜<code>视频播放中位数</code>｜<code>视频平均播放数</code>｜<code>最近发布时间</code>｜<code>注册日期</code>｜<code>频道简介</code>｜<code>频道链接列表</code></p>
+<h3 id="9-2-相似红人推荐">9.2 相似红人推荐</h3>
+<p><strong>用途</strong>：给一个标杆频道（或其热门视频），从「相关内容」推荐里统计高频出现的同类频道，再逐个深度采集筛选。适合「我已经有一个理想对标，想找更多像它的」。</p>
+<p><strong>输入项</strong></p>
+<div class="table-wrap"><table style="min-width:680px"><thead><tr><th>字段</th><th>格式与示例</th><th>默认 / 范围</th><th>说明</th></tr></thead><tbody><tr><td>输入类型</td><td>单选</td><td>频道地址</td><td>频道地址 / 视频地址</td></tr><tr><td>标杆红人频道/视频地址</td><td><code>https://www.youtube.com/@ettoday</code></td><td>必填</td><td>支持的格式见下表后</td></tr><tr><td>相似红人采集数量</td><td><code>20</code></td><td>默认 20，1～80</td><td>服务端另有上限（默认 50），两者取小</td></tr><tr><td>开启深度采集 (更多筛选条件)</td><td>复选框</td><td>默认不勾选</td><td>勾选后才可用地均播数与关键词，耗时更长但准确率更高</td></tr><tr><td>订阅者数范围(频道) / 地区(频道)</td><td>多选</td><td>不限</td><td>同上</td></tr><tr><td>均播数区间(频道)</td><td>最小 / 最大</td><td>不限</td><td>需勾选深度采集</td></tr><tr><td>主题关键词(频道)</td><td><code>cat,kitten,feline</code></td><td>不限</td><td>需勾选深度采集；<strong>英文逗号分隔</strong>，命中数 ≥2 才算合格</td></tr></tbody></table></div>
+<ul><li><strong>地址支持的格式</strong>：频道 <code>@用户名</code>｜<code>channel/UCxxx</code>｜<code>c/自定义</code>｜<code>user/用户名</code>；视频 <code>watch?v=</code>｜<code>youtu.be</code>｜<code>shorts/</code></li></ul>
+<p><strong>运行流程</strong>：认证与取规则 → 创建一个<strong>活跃</strong>工作标签页并全程复用 → 打开频道 <code>/videos</code> 取视频列表 → 按播放数排序取前 N 个热门视频 → 逐个打开视频页读「相关内容」推荐频道 → 汇总并按出现次数排序 → 逐个候选频道深度采集与过滤 → 达到目标数提前结束 → 自动导出。</p>
+<p><strong>注意事项</strong></p>
+<ul><li>工作标签页是<strong>活跃窗口</strong>，请不要切走或关闭它。</li><li>「出现次数」列是重要参考：一个频道在多个热门视频的推荐里反复出现，说明它与标杆高度同类。</li><li>未勾选深度采集时，均播与关键词条件不生效，相关字段写「未开启深度采集」（这些行<strong>仍会导出</strong>）。</li><li>标杆频道本身会被自动排除。</li></ul>
+<p><strong>按钮</strong>：<code>🔍开始推荐</code> ｜ <code>⏹ 停止</code> ｜ <code>📥导出红人</code></p>
+<p><strong>导出</strong>：文件名 <code>&lt;@handle&gt;_相似红人推荐.xlsx</code>，共 15 列：</p>
+<p><code>频道名称</code>｜<code>频道链接</code>｜<code>频道ID</code>｜<code>出现次数</code>｜<code>国家</code>｜<code>订阅者数</code>｜<code>总视频数</code>｜<code>总观看数</code>｜<code>注册日期</code>｜<code>邮箱</code>｜<code>视频播放中位数</code>｜<code>视频平均播放数</code>｜<code>最近发布时间</code>｜<code>频道简介</code>｜<code>频道链接列表</code></p>
+<hr>
+<h2 id="十-TikTok-功能详解">十、TikTok 功能详解</h2>
+<p>TikTok 面板有两个功能 Tab：<code>相似红人推荐</code>（默认）、<code>红人自动化挖掘</code>。</p>
+<p>TikTok 的采集方式是拦截平台接口响应，因此对登录态与页面加载更敏感：<strong>请确保该 Chrome 已能正常浏览 TikTok</strong>。</p>
+<h3 id="10-1-红人自动化挖掘">10.1 红人自动化挖掘</h3>
+<p><strong>用途</strong>：一个功能里内置 5 种挖掘方式，覆盖「找提及竞品的人、找带话题的人、找发关键词的人、搜红人、找转发者」。</p>
+<p><strong>挖掘方式与输入格式</strong>（下拉切换，输入框随之变化）</p>
+<div class="table-wrap"><table style="min-width:510px"><thead><tr><th>界面上的方式</th><th>输入格式与示例</th><th>说明</th></tr></thead><tbody><tr><td>竞对kol挖掘（搜索发布视频有@竞对账户的红人）</td><td>目标账户(带@)：<code>@nancy.sneaker1</code></td><td>必须以 <code>@</code> 开头</td></tr><tr><td>#话题挖掘（搜索发布视频中含指定话题的红人）</td><td>目标话题(带#)：<code>#handbag</code></td><td>必须以 <code>#</code> 开头</td></tr><tr><td>关键词挖掘（搜索发布视频中含指定关键词的红人）</td><td>目标关键词(不带#)：<code>shoes</code></td><td><strong>不能带 <code>#</code></strong>，否则提示改用话题方式</td></tr><tr><td>关键词挖掘（搜索关键词对应的红人）</td><td>搜索关键词：<code>shoes</code> 或 <code>#shoes</code></td><td>走 TikTok 红人搜索，导出列更精简</td></tr><tr><td>转发视频挖掘（搜索竞对账户转发视频的红人）</td><td>竞品TikTok主页链接：<code>https://www.tiktok.com/@espn</code></td><td>进入对方主页的转发（Repost）列表</td></tr></tbody></table></div>
+<p><strong>其他输入项</strong></p>
+<div class="table-wrap"><table style="min-width:680px"><thead><tr><th>字段</th><th>格式与示例</th><th>默认 / 范围</th><th>说明</th></tr></thead><tbody><tr><td>挖掘红人数量</td><td><code>80</code></td><td>默认 80，步长 10</td><td>服务端另有上限，两者取小</td></tr><tr><td>最小评论数(视频)</td><td><code>0</code></td><td>0 = 不过滤</td><td>视频级</td></tr><tr><td>最小点赞数(视频)</td><td><code>0</code></td><td>0 = 不过滤</td><td>视频级</td></tr><tr><td>发布时间(视频)</td><td>下拉</td><td>不限</td><td>选项见下表后</td></tr><tr><td>粉丝数范围(红人)</td><td>多选</td><td>不限</td><td>14 档</td></tr><tr><td>是否去重</td><td>不去重 / 去重</td><td>不去重</td><td>需含「账户名称」列，比对时自动去 <code>@</code> 并忽略大小写</td></tr></tbody></table></div>
+<ul><li><strong>发布时间(视频) 的 8 个选项</strong>：<code>不限</code>｜<code>24小时内</code>｜<code>近 7 天</code>｜<code>近 30 天</code>｜<code>近 90 天</code>｜<code>近 1 年</code>｜<code>近 2 年</code>｜<code>近 3 年</code></li></ul>
+<div class="callout warn"><p>⚠️ 注意：选择「关键词挖掘（搜索关键词对应的红人）」时，视频级条件（点赞 / 评论 / 发布时间）会自动隐藏 —— 因为该方式直接搜的是红人，没有视频上下文。</p></div>
+<p><strong>过滤顺序</strong>（日志里会按这些名字报每一道剔除了多少条）：接口重复 → <strong>去重名单</strong> → 置顶 → 对标本人 → 同作者后续视频 → 私密账号 → 点赞不足 → 评论不足 → 发布时间不符 → 粉丝不达标。</p>
+<p><strong>运行流程</strong>：认证与取规则 → 新开一个<strong>活跃</strong>标签页 → 注册接口采集准备 → 跳转目标搜索/主页 → 自动滚动加载 → 逐条按上述顺序过滤 → 达到目标数或轮次/无新数据上限即结束 → 自动导出。</p>
+<p><strong>注意事项</strong></p>
+<ul><li>采集结束后标签页会保持打开（提示 <code>ℹ️ 采集完成，当前标签页保持打开（可继续浏览）</code>），可手动关闭。</li><li>「对标本人」只在转发视频挖掘时排除，且只在账号名完全一致时排除，不会误伤大小写不同或近似账号。</li><li>同一作者只保留首条命中视频。</li></ul>
+<p><strong>按钮</strong>：<code>🎯开始挖掘</code> ｜ <code>⏹ 停止</code> ｜ <code>📥导出红人</code></p>
+<p><strong>导出</strong>：文件名 <code>&lt;条件&gt;_TikTok竞品红人.xlsx</code>（前缀形如 <code>@nancy.sneaker1_竞对KOL挖掘</code>、<code>handbag_话题挖掘</code>、<code>shoes_关键词挖掘视频</code>、<code>shoes_关键词挖掘红人</code>、<code>espn_转发视频挖掘</code>）。</p>
+<p>常规方式共 19 列：</p>
+<p><code>视频标题</code>｜<code>视频链接</code>｜<code>发布时间</code>｜<code>视频时长(秒)</code>｜<code>播放量</code>｜<code>点赞数</code>｜<code>评论数</code>｜<code>收藏量</code>｜<code>分享量</code>｜<code>账户名称</code>｜<code>昵称</code>｜<code>粉丝数</code>｜<code>关注数</code>｜<code>总点赞</code>｜<code>视频总数</code>｜<code>是否蓝V认证</code>｜<code>红人主页链接</code>｜<code>邮箱</code>｜<code>红人简介</code></p>
+<p>「搜索关键词对应的红人」方式为 8 列：<code>账户名称</code>｜<code>昵称</code>｜<code>粉丝数</code>｜<code>总点赞</code>｜<code>是否蓝V认证</code>｜<code>红人主页链接</code>｜<code>邮箱</code>｜<code>红人简介</code></p>
+<h3 id="10-2-相似红人推荐">10.2 相似红人推荐</h3>
+<p><strong>用途</strong>：给一个对标账号，取 TikTok 的相似推荐；单个红人一次约 30 条，需要更多时自动「套娃」——以已合格红人为种子继续找。</p>
+<p><strong>输入项</strong></p>
+<div class="table-wrap"><table style="min-width:680px"><thead><tr><th>字段</th><th>格式与示例</th><th>默认 / 范围</th><th>说明</th></tr></thead><tbody><tr><td>对标红人 TikTok 主页链接</td><td><code>https://www.tiktok.com/@nancy.sneaker1</code></td><td>必填</td><td>必须带 <code>@</code></td></tr><tr><td>推荐红人数量</td><td><code>60</code></td><td>默认 60，5～200</td><td>超过 30 就会触发套娃，耗时成倍增加</td></tr><tr><td>粉丝数范围</td><td>多选</td><td>不限</td><td>14 档</td></tr><tr><td>是否去重</td><td>不去重 / 去重</td><td>不去重</td><td>名单内账号既被跳过，也<strong>不会</strong>被当作套娃种子</td></tr></tbody></table></div>
+<p><strong>运行流程</strong>：认证与取规则 → 注册接口采集准备 → 打开种子主页 → 等待相似推荐接口返回 → 逐个候选取账号信息并按粉丝区间过滤 → 合格者作为下一轮种子（最多 30 轮）→ 达到目标 / 无更多种子即结束 → 自动导出。</p>
+<p><strong>注意事项</strong></p>
+<ul><li>结束文案会解释为什么数量不够：<code>✅ 采集结束：目标 N 位，实际合格 M 位（已无更多可套娃的种子，或其余被粉丝数区间/去重名单过滤）</code>。</li><li>只有<strong>合格</strong>的红人才会成为种子，所以粉丝区间收得太紧会让套娃提前断链 —— 想要量大，请把区间放宽。</li><li>本功能没有地区、视频级条件。</li></ul>
+<p><strong>按钮</strong>：<code>🔍开始推荐</code> ｜ <code>⏹ 停止</code> ｜ <code>📥导出红人</code></p>
+<p><strong>导出</strong>：文件名 <code>&lt;对标账号&gt;_TikTok相似红人推荐.xlsx</code>，共 10 列：</p>
+<p><code>账户名称</code>｜<code>昵称</code>｜<code>粉丝数</code>｜<code>邮箱</code>｜<code>红人主页链接</code>｜<code>关注数</code>｜<code>总点赞</code>｜<code>视频数</code>｜<code>是否蓝V认证</code>｜<code>红人简介</code></p>
+<hr>
+<h2 id="十一-KOL-建联-邮件群发">十一、KOL 建联（邮件群发）</h2>
+<p>入口：右侧快捷栏「<strong>建联</strong>」，面板内有两个 Tab：<code>邮件群发引擎</code>、<code>发送模板配置</code>。</p>
+<div class="callout tip"><p>💡 提示：建联功能有一份<strong>独立的操作手册</strong>，讲得比这里细得多（表格列名识别、模板占位符、限速与断点续发的完整规则）：</p><p>👉 <a href="https://pathofnow.cn/integrate-email-platform.html" target="_blank" rel="noopener">https://pathofnow.cn/integrate-email-platform.html</a></p><p>面板内「发件邮箱」标题旁的书本图标也是同一个链接。</p></div>
+<p>这里只强调三个最容易踩的点：</p>
+<ol><li><strong>两套授权是分开的</strong>：头部「登录」是插件账号（决定你能不能跑挖掘）；建联面板里的「登录 Gmail 账号」是发信授权（决定邮件从谁的邮箱发出）。两者互不影响，都需要登录才能发信。</li><li><strong>模板变量是单花括号 <code>{列名}</code></strong>，且花括号里的内容必须与 Excel/CSV 表头<strong>完全一致（区分大小写）</strong>。写成 <code>{{列名}}</code> 会直接报错。</li><li><strong>发送节奏</strong>：默认间隔 30 秒/封（会再加 5～20 秒随机抖动）、每日上限 50 封；失败收件人自动跳过不重发；达到日限自动停止。发送中关掉侧边栏没关系，重开会提示从断点继续。</li></ol>
+<p>结果导出为 <code>邮件发送结果-&lt;日期&gt;.xlsx</code>，列为：<code>收件邮箱</code>｜<code>主题</code>｜<code>正文</code>｜<code>发送状态</code>｜<code>错误信息</code>。</p>
+<hr>
+<h2 id="十二-通用机制与导出规则">十二、通用机制与导出规则</h2>
+<h3 id="12-1-采集结果的三种去向">12.1 采集结果的三种去向</h3>
+<div class="table-wrap"><table style="min-width:340px"><thead><tr><th>去向</th><th>说明</th></tr></thead><tbody><tr><td>状态栏进度条</td><td><code>已处理/目标</code>，带百分比</td></tr><tr><td>实时运行日志</td><td>每一步的中文提示，含被过滤原因的计数</td></tr><tr><td>Excel 文件</td><td>任务完成自动导出，也可随时手动点「📥导出红人」</td></tr></tbody></table></div>
+<h3 id="12-2-Excel-文件统一样式">12.2 Excel 文件统一样式</h3>
+<p>所有导出都走同一个引擎，产出 <code>.xlsx</code>（Excel）文件：</p>
+<ul><li>只输出 <code>.xlsx</code>，<strong>不生成 CSV</strong>（即使文件名写成 .csv 也会被纠正为 .xlsx），中文不会乱码。</li><li>冻结首行、首行自动筛选、表头深蓝底白字、隔行浅灰。</li><li>含「链接 / 主页 / 频道」的列自动转成可点击超链接。</li><li>「率」结尾的列按百分比显示；数字列右对齐并加千分位；日期列统一格式化。</li><li>含「内容 / 简介 / 描述」的长文本列自动换行。</li><li>采集状态不达标的行在写文件前就被剔除，「采集状态」这一列本身也不会出现在文件里。</li></ul>
+<h3 id="12-3-去重清单怎么准备">12.3 去重清单怎么准备</h3>
+<ol><li>把上一次导出的 Excel（或任何含账号名单的表）另存为 <code>.xlsx</code> 或 <code>.csv</code>。</li><li>确保其中有一列列名为 <code>账户名称</code>（Instagram / TikTok）或 <code>频道名称</code>（YouTube）。</li><li>文件大小 5MB 以内。</li><li>在功能里选「去重」并上传，日志出现 <code>✅ 去重清单已加载：N 个账户（跳过空值 M 行）</code> 即成功。</li></ol>
+<h3 id="12-4-各功能导出列数速查">12.4 各功能导出列数速查</h3>
+<div class="table-wrap"><table style="min-width:510px"><thead><tr><th>功能</th><th>文件名</th><th>列数</th></tr></thead><tbody><tr><td>Instagram 相似红人推荐</td><td><code>&lt;账号&gt;_相似红人推荐.xlsx</code></td><td>13</td></tr><tr><td>Instagram 竞品红人挖掘</td><td><code>&lt;竞品&gt;_Tagged红人列表.xlsx</code></td><td>18</td></tr><tr><td>Instagram 话题红人挖掘</td><td><code>&lt;关键词&gt;_Hashtag红人列表.xlsx</code></td><td>19</td></tr><tr><td>YouTube 红人自动化挖掘</td><td><code>&lt;关键词&gt;_采集结果.xlsx</code></td><td>18</td></tr><tr><td>YouTube 相似红人推荐</td><td><code>&lt;@handle&gt;_相似红人推荐.xlsx</code></td><td>15</td></tr><tr><td>TikTok 红人自动化挖掘</td><td><code>&lt;条件&gt;_TikTok竞品红人.xlsx</code></td><td>19（搜红人方式 8）</td></tr><tr><td>TikTok 相似红人推荐</td><td><code>&lt;账号&gt;_TikTok相似红人推荐.xlsx</code></td><td>10</td></tr><tr><td>KOL 建联发送结果</td><td><code>邮件发送结果-&lt;日期&gt;.xlsx</code></td><td>5</td></tr></tbody></table></div>
+<hr>
+<h2 id="附录-A-界面文案速查">附录 A：界面文案速查</h2>
+<div class="table-wrap"><table style="min-width:340px"><thead><tr><th>位置</th><th>你会看到的文字</th></tr></thead><tbody><tr><td>快捷栏</td><td>教程 · 购买 · 核销 · 建联 · 刷新 · 规则 · 联系 · v2.2.2</td></tr><tr><td>头像菜单</td><td>主题风格（粉红 / 经典红）· 退出登录</td></tr><tr><td>头部</td><td>⇄ 平台切换 · 📢 公告栏 · 授权状态胶囊 · 登录</td></tr><tr><td>Instagram Tab</td><td>相似红人推荐 · 竞品红人挖掘 · 话题红人挖掘</td></tr><tr><td>YouTube Tab</td><td>红人自动化挖掘 · 相似红人推荐</td></tr><tr><td>TikTok Tab</td><td>相似红人推荐 · 红人自动化挖掘</td></tr><tr><td>建联 Tab</td><td>邮件群发引擎 · 发送模板配置</td></tr><tr><td>通用按钮</td><td>🔍开始推荐 · 🏷️开始挖掘 · #️⃣开始挖掘 · ▶ 开始挖掘 · 🎯开始挖掘 · ⏹ 停止 · 📥导出红人</td></tr><tr><td>任务横幅</td><td>采集中 —— 保持本窗口活跃,可右上角新开窗口忙别的,稍后取结果</td></tr><tr><td>失败提示</td><td>💬 有问题可以微信联系 pathofnow,会及时响应您的问题</td></tr></tbody></table></div>
+<h2 id="附录-B-规则类型对照-规则-弹窗里的-8-个选项">附录 B：规则类型对照（「规则」弹窗里的 8 个选项）</h2>
+<div class="table-wrap"><table style="min-width:340px"><thead><tr><th>弹窗选项</th><th>对应功能</th></tr></thead><tbody><tr><td>YouTube 红人自动化挖掘</td><td>YouTube · 红人自动化挖掘</td></tr><tr><td>YouTube 相似红人推荐</td><td>YouTube · 相似红人推荐</td></tr><tr><td>Instagram 相似红人推荐</td><td>Instagram · 相似红人推荐</td></tr><tr><td>Instagram 竞品红人挖掘</td><td>Instagram · 竞品红人挖掘</td></tr><tr><td>Instagram 红人数据分析</td><td>已下线功能（保留入口）</td></tr><tr><td>Instagram Hashtag 红人挖掘</td><td>Instagram · 话题红人挖掘</td></tr><tr><td>TikTok 相似红人推荐</td><td>TikTok · 相似红人推荐</td></tr><tr><td>TikTok 竞品红人挖掘</td><td>TikTok · 红人自动化挖掘</td></tr></tbody></table></div>
+<hr>
+<div class="callout info"><p>📘 本手册对应插件版本 v2.2.2。界面若与本手册不符，请先在 Chrome 扩展页更新插件，再看快捷栏底部的版本号。</p></div>
+    </article>
+  </main>
+</div>
+
+<button class="top-btn" id="topBtn" title="回到顶部" aria-label="回到顶部">↑</button>
+
+<script>
+(function () {
+  var bar = document.getElementById('progress');
+  var topBtn = document.getElementById('topBtn');
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  var heads = links.map(function (a) { return document.getElementById(a.dataset.target); }).filter(Boolean);
+
+  function onScroll() {
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+    topBtn.classList.toggle('show', h.scrollTop > 600);
+
+    var active = null;
+    for (var i = 0; i < heads.length; i++) {
+      if (heads[i].getBoundingClientRect().top <= 90) active = heads[i]; else break;
+    }
+    links.forEach(function (a) { a.classList.toggle('active', !!active && a.dataset.target === active.id); });
+    if (active) {
+      var link = document.querySelector('.toc a[data-target="' + active.id + '"]');
+      var toc = document.getElementById('toc');
+      if (link && toc) {
+        var lr = link.getBoundingClientRect(), tr = toc.getBoundingClientRect();
+        if (lr.top < tr.top || lr.bottom > tr.bottom) toc.scrollTop += lr.top - tr.top - toc.clientHeight / 2 + lr.height / 2;
+      }
+    }
+  }
+  document.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+  var input = document.getElementById('tocFilter');
+  var emptyTip = document.getElementById('tocEmpty');
+
+  // 目录父子关系：章命中时带出子节，子节命中时保留所属章
+  var parentOf = {}, childMap = {}, chapter = null;
+  links.forEach(function (a) {
+    if (a.classList.contains('toc-l1')) { chapter = a; childMap[a.dataset.target] = []; }
+    else if (chapter) { parentOf[a.dataset.target] = chapter; childMap[chapter.dataset.target].push(a); }
+  });
+
+  input.addEventListener('input', function () {
+    var q = input.value.trim().toLowerCase();
+    links.forEach(function (a) {
+      a._hit = q === '' || a.textContent.toLowerCase().indexOf(q) !== -1;
+    });
+    var hit = 0;
+    links.forEach(function (a) {
+      var ok = a._hit;
+      if (!ok && parentOf[a.dataset.target]) ok = parentOf[a.dataset.target]._hit;
+      if (!ok && childMap[a.dataset.target]) ok = childMap[a.dataset.target].some(function (k) { return k._hit; });
+      a.classList.toggle('hidden', !ok);
+      if (ok) hit++;
+    });
+    emptyTip.hidden = hit !== 0;
+  });
+
+  links.forEach(function (a) {
+    a.addEventListener('click', function () {
+      input.value = '';
+      links.forEach(function (x) { x.classList.remove('hidden'); });
+      emptyTip.hidden = true;
+    });
+  });
+})();
+</script>
 </body>
 </html>
